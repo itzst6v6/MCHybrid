@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCHybrid - Ultimate (Fixed)</title>
+    <style>
+        /* --- GENERAL --- */
+        body { margin: 0; overflow: hidden; background-color: #87CEEB; font-family: 'Arial', sans-serif; user-select: none; }
+        canvas { display: block; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+        /* KICK SCREEN */
+        #kick-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); 
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10000; pointer-events: auto; color: white; font-family: monospace;
+            backdrop-filter: blur(5px);
+        }
+        .kick-title { font-size: 40px; color: #FF5555; margin-bottom: 20px; font-weight: bold; text-shadow: 2px 2px 0 #000; }
+        .kick-msg { font-size: 20px; color: #FFFFFF; margin-bottom: 40px; max-width: 600px; text-align: center; line-height: 1.5; white-space: pre-wrap;}
+        .kick-btn { padding: 15px 40px; background: #444; border: 2px solid #fff; color: white; font-size: 18px; cursor: pointer; font-family: monospace; font-weight: bold; transition: background 0.2s; }
+        .kick-btn:hover { background: #666; }
+
+        /* TITLE SCREEN */
+        #title-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/block/dirt.png');
+            background-size: 128px; image-rendering: pixelated;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 5000; pointer-events: auto; color: white;
+        }
+        .title-logo { font-size: 80px; font-weight: bold; text-shadow: 4px 4px 0 #000; font-family: 'Courier New', monospace; margin-bottom: 20px; color: #FFFF55; }
+        .version-tag { font-size: 20px; color: #AAAAAA; margin-bottom: 20px; font-family: monospace; }
+        .title-input { padding: 15px; font-size: 20px; text-align: center; width: 300px; margin-bottom: 10px; border: 2px solid white; background: rgba(0,0,0,0.7); color: white; font-family: monospace; }
+        .title-btn { width: 400px; padding: 15px; margin: 10px; background: #777; border: 2px solid #fff; color: white; font-size: 20px; cursor: pointer; text-shadow: 1px 1px 0 #000; box-shadow: 0 4px 0 #333; font-family: monospace; font-weight: bold; }
+        .title-btn:active { transform: translateY(4px); box-shadow: 0 0 0; }
+        #server-status { margin-top: 10px; color: yellow; font-family: monospace; font-size: 14px; background: rgba(0,0,0,0.5); padding: 5px; white-space: pre-wrap; }
+
+        /* CROSSHAIR */
+        #crosshair { 
+            position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; 
+            transform: translate(-50%, -50%); 
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="4" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="20" y2="12"/><line x1="12" y1="4" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="20"/></svg>'); 
+            z-index: 10; display: none; mix-blend-mode: difference;
+        }
+        
+        /* TAB LIST */
+        #tab-list { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: 600px; background: rgba(0, 0, 0, 0.85); color: white; display: none; flex-direction: column; z-index: 4000; border-radius: 4px; padding: 10px; font-family: monospace; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .tab-header { text-align: center; color: #FFFF55; margin-bottom: 10px; border-bottom: 2px solid #555; padding-bottom: 5px; font-size: 18px; }
+        .tab-row { display: flex; justify-content: space-between; padding: 5px 10px; background: rgba(255,255,255,0.1); margin-bottom: 4px; align-items: center; }
+        .tab-row img { width: 24px; height: 24px; margin-right: 10px; vertical-align: middle; border-radius: 2px; border: 1px solid #555; }
+        .tab-name { font-size: 16px; color: white; }
+        .tab-ping { color: #55FF55; }
+        .tab-footer { text-align: center; color: #AAAAAA; font-size: 12px; margin-top: 10px; border-top: 1px solid #555; padding-top:5px;}
+
+        /* CONSOLE */
+        #console-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; z-index: 3000; pointer-events: auto; flex-direction: column; justify-content: flex-end; padding: 20px; box-sizing: border-box; }
+        #console-history { flex: 1; overflow-y: auto; color: #ddd; font-family: monospace; font-size: 14px; text-shadow: 1px 1px 0 #000; margin-bottom: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+        #console-input { width: 100%; background: rgba(0,0,0,0.5); border: 2px solid #555; color: white; padding: 10px; font-family: monospace; font-size: 16px; outline: none; }
+        .console-msg.error { color: #FF5555; } .console-msg.success { color: #55FF55; } .console-msg.info { color: #55FFFF; }
+
+        /* NOTIFICATIONS */
+        #notification-area { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column-reverse; gap: 8px; z-index: 2000; pointer-events: auto; }
+        .notify-toast { 
+            background: rgba(0, 0, 0, 0.9); color: white; padding: 0; 
+            width: 300px; border-radius: 4px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; 
+            border-left: 5px solid #888; position: relative; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+        .notify-content { padding: 12px 35px 12px 15px; }
+        .notify-close { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; background: red; color: white; border: 1px solid white; text-align: center; line-height: 18px; cursor: pointer; font-size: 12px; border-radius: 3px; }
+        .notify-progress { position: absolute; bottom: 0; left: 0; height: 4px; background: rgba(255,255,255,0.8); width: 100%; border-radius: 0 4px 4px 0; animation: progress 3s linear forwards; }
+        @keyframes progress { from { width: 100%; } to { width: 0%; } }
+        
+        .notify-toast.on { border-color: #00FF00; color: #AAFFAA; } .notify-toast.off { border-color: #FF0000; color: #FFAAAA; }
+
+        /* HINTS */
+        #crosshair-notify { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.6); color: white; padding: 8px 12px; border-radius: 4px; font-weight: bold; font-family: monospace; opacity: 0; transition: opacity 0.5s; pointer-events: none; border: 1px solid #555; }
+        #mode-notify { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); font-size: 30px; color: yellow; font-weight: bold; text-shadow: 3px 3px 0 #000; display:none; pointer-events: none; z-index: 1500;}
+        #cursor-lock-hint { position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.5); color: white; padding: 8px 12px; border-radius: 4px; font-family: monospace; display: none; pointer-events: none; z-index: 1000; }
+
+        /* UI ELEMENTS */
+        #top-left-bar { position: absolute; top: 10px; left: 10px; display: none; gap: 5px; pointer-events: auto; z-index: 100; }
+        .bm-btn { height: 40px; padding: 0 15px; background: linear-gradient(180deg, #5D85AB 0%, #355278 100%); border: 2px solid #FFF; border-radius: 6px; box-shadow: 0 4px 0 #20324A; display: flex; justify-content: center; align-items: center; cursor: pointer; color: white; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+        .bm-btn:active { transform: translateY(4px); box-shadow: 0 0 0; }
+        
+        /* GM 3D CUBE BUTTON (Static Top Center) */
+        #gm-3d-wrapper { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; perspective: 400px; pointer-events: auto; cursor: pointer; z-index: 2000; display: none; }
+        #gm-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(35deg); }
+        .cube-face { position: absolute; width: 40px; height: 40px; background-image: url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/block/bookshelf.png'); background-size: cover; image-rendering: pixelated; border: 1px solid rgba(0,0,0,0.5); }
+        .face-front { transform: rotateY(0deg) translateZ(20px); } .face-back { transform: rotateY(180deg) translateZ(20px); } .face-right { transform: rotateY(90deg) translateZ(20px); } .face-left { transform: rotateY(-90deg) translateZ(20px); } .face-top { transform: rotateX(90deg) translateZ(20px); background-image: url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/block/oak_planks.png'); } .face-bottom { transform: rotateX(-90deg) translateZ(20px); background-image: url('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/block/oak_planks.png'); }
+
+        #hud { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 10; display: none; }
+        #status-bars { display: flex; gap: 50px; margin-bottom: 5px; width: 400px; justify-content: space-between; }
+        .bar-wrap { position: relative; width: 150px; height: 18px; background: rgba(0,0,0,0.6); border: 2px solid #333; display:flex; align-items: center; }
+        .bar-fill { height: 100%; transition: width 0.2s; }
+        .bar-text { position: absolute; width: 100%; text-align: center; color: white; font-size: 12px; font-weight: bold; font-family: monospace; }
+        #hotbar { display: flex; gap: 4px; background: rgba(0, 0, 0, 0.5); padding: 5px; border-radius: 4px; pointer-events: auto; }
+        .slot { width: 48px; height: 48px; border: 3px solid #3a3a3a; background-color: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; }
+        .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+        .slot.active { border-color: white; background-color: rgba(255,255,255,0.2); transform: scale(1.1); }
+        .count { position: absolute; bottom: 0; right: 2px; color: white; font-size: 12px; font-weight: bold; font-family: monospace; }
+        .water-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,255,0.3); pointer-events:none; display:none; z-index:50;}
+
+        /* PANELS */
+        .window-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2c3e50; border: 4px solid #ecf0f1; display: none; flex-direction: column; z-index: 600; pointer-events: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); border-radius: 10px; color:white; }
+        #inventory-screen { width: 700px; height: 500px; background: #C6C6C6; border-color: #555; color: black; }
+        #inv-tabs { display: flex; background: #8B8B8B; border-bottom: 2px solid #373737; }
+        .inv-tab-btn { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: bold; font-family: monospace; border-right: 1px solid #555; background: #8B8B8B; color: #EEE; }
+        .inv-tab-btn.active { background: #C6C6C6; color: #222; border-bottom: 2px solid #C6C6C6; }
+        .inv-panel { flex: 1; display: none; padding: 15px; flex-direction: column; overflow-y:auto; }
+        .inv-panel.active { display: flex; }
+        .storage-label { font-weight: bold; color: #444; margin-bottom: 5px; }
+        .storage-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 20px; }
+        .inv-item-3d { width: 48px; height: 48px; background: #8B8B8B; border: 2px solid #373737; border-right-color:#FFF; border-bottom-color:#FFF; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; }
+        .inv-item-3d.selected { border-color: yellow; background: #aaddaa; }
+        .inv-item-3d:hover { background: #9B9B9B; }
+        .inv-item-3d img { width: 32px; height: 32px; image-rendering: pixelated; transform: scale(1.1); filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.5)); }
+
+        /* CRAFTING */
+        .craft-row { display: flex; align-items: center; background: #A0A0A0; margin-bottom: 5px; padding: 5px; border: 1px solid #555; cursor: pointer; }
+        .craft-row:hover { background: #B0B0B0; }
+        .craft-icon { width: 32px; height: 32px; margin-right: 10px; image-rendering: pixelated; }
+        .craft-name { flex: 1; font-weight: bold; color:black; }
+        .craft-cost { font-size: 12px; color: #333; margin-right: 10px; }
+        .craft-row.disabled { opacity: 0.5; pointer-events: none; background: #888; }
+
+        /* WORLD EDIT */
+        #we-indicator { position: absolute; bottom: 100px; right: 20px; font-family: monospace; color: #FF55FF; font-weight: bold; display: none; text-shadow: 2px 2px 0 #000; text-align: right; pointer-events: none; }
+        #we-block-select-panel { width: 500px; height: 400px; }
+        #we-block-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; overflow-y: auto; padding: 10px; flex: 1;}
+        #we-block-select-panel .panel-header { padding: 10px; background: #1c2833; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        #we-block-select-panel .close-btn { background: red; padding: 5px 10px; cursor: pointer; }
+
+        /* GM PANEL */
+        #gm-panel { width: 100%; height: 100%; background: rgba(0,0,0,0.4); border: none; border-radius: 0; }
+        #gm-container { width: 95%; height: 90%; display: flex; margin: auto; margin-top: 2%; }
+        #gm-sidebar { width: 200px; display: flex; flex-direction: column; gap: 8px; padding-top: 50px; }
+        .gm-cat-btn { background: black; color: white; font-family: 'Arial Black', sans-serif; font-style: italic; font-size: 18px; padding: 12px; text-align: right; padding-right: 20px; cursor: pointer; transform: skewX(-15deg) translateX(-20px); border: 2px solid #555; border-right: none; }
+        .gm-cat-btn.active { background: #222; color: #FFFF55; transform: skewX(-15deg) translateX(0); }
+        #gm-content-area { flex: 1; position: relative; overflow-y: auto; padding: 20px; }
+        #gm-close { position: absolute; top: 0; right: 0; width: 40px; height: 40px; background: red; color: white; font-weight: bold; font-size: 24px; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid white; z-index: 501; }
+        .gm-page { display: none; width: 100%; height: 100%; } .gm-page.active { display: block; }
+        .gm-act-btn { background: black; color: white; font-family: 'Arial Black', sans-serif; font-style: italic; font-size: 16px; padding: 15px; text-align: center; border: none; cursor: pointer; margin:5px; }
+        .gm-act-btn.on { background: #2E7D32; border-left: 5px solid lime; }
+        
+        /* GM GRID LAYOUTS */
+        #page-common.active, #page-hacks.active, #page-time.active, #page-gamemodes.active, #page-effects.active, #page-worldedit.active { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; align-content: start;}
+        #page-additems.active { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-content: start; }
+        
+        #custom-ui-area { position: absolute; top: 60px; right: 10px; display: none; flex-direction: column; gap: 10px; pointer-events: auto; }
+        .custom-btn { padding: 10px; background: orange; color: white; border: 2px solid white; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #b35f00; }
+        .custom-btn:active { transform: translateY(4px); box-shadow: 0 0 0; }
+        
+        #chat-window { position: absolute; bottom: 80px; left: 10px; width: 400px; height: 200px; display: none; flex-direction: column; pointer-events: auto; z-index: 100; }
+        #chat-history { flex: 1; background: rgba(0,0,0,0.5); color: white; overflow-y: auto; padding: 5px; text-shadow: 1px 1px 0 #000; }
+        #chat-input { width: 100%; padding: 5px; background: rgba(0,0,0,0.7); border: 1px solid #fff; color: white; }
+        #death-screen { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(100,0,0,0.8); z-index:2000; display:none; flex-direction:column; align-items:center; justify-content:center; color:white; }
+        #click-catcher { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; cursor: pointer; display:none; justify-content:center; align-items:center; font-size:30px; color:white; background:rgba(0,0,0,0.3); font-weight:bold; text-shadow:2px 2px 0 #000; }
+
+        /* STORE STYLES */
+        #store-menu { width: 600px; height: 400px; background: #333; }
+        #store-header { display: flex; justify-content: space-between; padding: 10px; background: #222; border-bottom: 2px solid #555; }
+        #store-content { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px; overflow-y: auto; flex:1; }
+        .store-item { background: #444; padding: 10px; border: 1px solid #666; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .store-item:hover { background: #555; }
+        .store-price { color: #FFFF00; font-size: 14px; margin-top: 5px; }
+
+        /* SETTINGS STYLES */
+        #settings-menu { width: 600px; height: 400px; display: none; flex-direction: row; }
+        #set-sidebar { width: 150px; background: #222; display: flex; flex-direction: column; }
+        .set-tab-btn { padding: 15px; cursor: pointer; border-bottom: 1px solid #444; }
+        .set-tab-btn.active { background: #2c3e50; color: yellow; }
+        #set-content { flex: 1; padding: 20px; position: relative; }
+        .set-page { display: none; } .set-page.active { display: block; }
+        .set-row { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+        .st-toggle { background: #555; border: 1px solid white; color: white; padding: 5px 10px; cursor: pointer; }
+        .st-toggle.on { background: #2E7D32; }
+
+        /* DEBUG */
+        #debug-screen { position: absolute; top: 0; left: 0; padding: 10px; color: white; font-family: monospace; font-size: 14px; pointer-events: none; display: none; z-index: 50; text-shadow: 1px 1px 0 #000; }
+        
+        /* Nickname Buttons */
+        .nick-row { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
+        .nick-btn { padding: 8px 15px; background: #333; color: white; border: 1px solid #777; cursor: pointer; font-family: monospace; font-weight: bold; }
+        .nick-btn:hover { background: #555; }
+        #nickname-input { width: 80%; padding: 10px; background: #111; color: yellow; border: 2px solid #555; font-family: monospace; font-size: 18px; text-align: center; margin: 0 auto; display: block;}
+
+        /* Scripts Tab */
+        #page-scripts textarea { width: 100%; height: 85%; background: #111; color: #0f0; font-family: monospace; border: 2px solid #555; padding: 10px; resize: none; margin-bottom: 10px; font-size: 14px; }
+
+        /* Item Qty Modal */
+        #item-qty-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; border: 4px solid #fff; padding: 20px; z-index: 6000; display: none; flex-direction: column; align-items: center; color: white; width: 300px; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        #qty-slider { width: 100%; margin: 20px 0; }
+        #qty-input { width: 60px; text-align: center; background: #444; color: white; border: 1px solid #888; padding: 5px; font-size: 18px; }
+        .qty-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .qty-btn { padding: 10px 20px; cursor: pointer; font-weight: bold; border: 2px solid #fff; }
+
+        /* Values Editor */
+        .val-row { display: flex; justify-content: space-between; margin-bottom: 5px; background: rgba(255,255,255,0.1); padding: 5px; align-items: center; }
+        .val-inp { width: 80px; background: #333; color: white; border: 1px solid #555; padding: 2px; }
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <input type="file" id="file-input" accept=".json" style="display:none">
+    
+    <!-- KICK SCREEN -->
+    <div id="kick-screen">
+        <div class="kick-title">CONNECTION LOST</div>
+        <div class="kick-msg" id="kick-reason-text">Kicked by server</div>
+        <button class="kick-btn" onclick="window.location.reload()">Back to Title</button>
+    </div>
+
+    <!-- TITLE SCREEN -->
+    <div id="title-screen">
+        <div class="title-logo">MCHYBRID</div>
+        <div class="version-tag">v1.6 Ultimate</div>
+    <div class="texture-credit" style="color: #ccc; font-size: 14px; margin-top: 10px; font-family: monospace; text-align: center;">
+        Textures by Mojang
+</div>
+        <input type="text" id="server-ip" class="title-input" placeholder="Server IP (localhost:8765)" value="localhost:8765">
+        <input type="text" id="start-nick" class="title-input" placeholder="Nickname" value="Steve">
+        <button class="title-btn" onclick="window.startMultiplayer()">Server Search (Connect)</button>
+        <button class="title-btn" onclick="window.startSingleplayer()">Singleplayer</button>
+        <div id="server-status">Status: Idle</div>
+    </div>
+
+    <div id="click-catcher" onclick="window.lockControls()">CLICK TO PLAY</div>
+    <div id="death-screen"><h1>YOU DIED!</h1><button class="bm-btn" onclick="window.respawn()">RESPAWN</button></div>
+    
+    <!-- TAB LIST OVERLAY -->
+    <div id="tab-list">
+        <div class="tab-header">Server Players</div>
+        <div id="tab-content">
+            <!-- Filled by JS -->
+        </div>
+        <div class="tab-footer">MCHybrid Ultimate</div>
+    </div>
+
+    <!-- CONSOLE OVERLAY -->
+    <div id="console-overlay">
+        <div id="console-history"></div>
+        <input type="text" id="console-input" placeholder="Command...">
+    </div>
+
+    <div id="top-left-bar">
+        <div class="bm-btn" onclick="window.toggleSettings()"><span class="bm-icon">⚙️</span></div>
+        <div class="bm-btn" onclick="window.toggleChat()"><span class="bm-icon">💬</span></div>
+        <div class="bm-btn" onclick="window.toggleF5()"><span class="bm-icon">🎯</span></div>
+        <div class="bm-btn" onclick="window.unstuck()">UNSTUCK</div>
+        <div class="bm-btn" onclick="window.location.reload()">REGEN</div>
+    </div>
+    
+    <!-- NOTIFICATION AREAS -->
+    <div id="crosshair-notify">Press [-] to toggle cursor lock</div>
+    <div id="notification-area"></div>
+    <div id="mode-notify">Survival Mode</div>
+    <div id="we-indicator">WorldEdit Active<br>Pos1: None<br>Pos2: None</div>
+    <div id="cursor-lock-hint"></div>
+
+    <div id="custom-ui-area"><button class="custom-btn" id="ui-btn-store" onclick="window.toggleStore()">STORE</button></div>
+    <div class="water-overlay" id="water-overlay"></div>
+
+    <!-- ITEM QTY MODAL -->
+    <div id="item-qty-modal">
+        <h3>Add Item</h3>
+        <div id="qty-item-name" style="color:yellow; margin-bottom:10px;">Stone</div>
+        <input type="range" id="qty-slider" min="1" max="64" value="1" oninput="document.getElementById('qty-input').value = this.value">
+        <input type="number" id="qty-input" min="1" max="64" value="1" oninput="document.getElementById('qty-slider').value = this.value">
+        <div class="qty-btns">
+            <button class="qty-btn" style="background:#4CAF50; color:white;" onclick="window.confirmAddItem()">ADD</button>
+            <button class="qty-btn" style="background:#f44336; color:white;" onclick="document.getElementById('item-qty-modal').style.display='none'">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- STORE MENU -->
+    <div id="store-menu" class="window-panel">
+        <div id="store-header">
+            <span>ITEM STORE</span>
+            <span id="store-balance" style="color:#FFFF00;">Coins: 100</span>
+            <div id="store-close" onclick="window.toggleStore()" style="cursor:pointer; background:red; width:30px; height:30px; display:flex; justify-content:center; align-items:center; border:2px solid white;">X</div>
+        </div>
+        <div id="store-content"></div>
+    </div>
+
+    <!-- SETTINGS MENU -->
+    <div id="settings-menu" class="window-panel">
+        <div id="set-sidebar">
+            <div class="set-tab-btn active" onclick="window.switchSetTab('graphics', this)">Graphics</div>
+            <div class="set-tab-btn" onclick="window.switchSetTab('game', this)">Game</div>
+            <div class="set-tab-btn" onclick="window.switchSetTab('controls', this)">Controls</div>
+        </div>
+        <div id="set-content">
+            <div id="set-close" style="position:absolute; top:5px; right:5px; cursor:pointer; font-weight:bold; background:red; width:30px; height:30px; display:flex; justify-content:center; align-items:center; border:2px solid white;" onclick="window.toggleSettings()">X</div>
+            <div id="set-graphics" class="set-page active">
+                <h2 style="border-bottom:2px solid white;">Graphics</h2>
+                <div class="set-row"><span class="set-label">Shadow Quality</span><button class="st-toggle on" id="st-shadows" onclick="window.toggleShadows()">LITE</button></div>
+                <div class="set-row"><span class="set-label">View Distance</span><button class="st-toggle on" id="st-view" onclick="window.toggleView()">FAR</button></div>
+                <div class="set-row"><span class="set-label">FOV</span><input type="range" min="60" max="110" value="70" oninput="window.updateFOV(this.value)"></div>
+            </div>
+            <div id="set-game" class="set-page">
+                <h2 style="border-bottom:2px solid white;">Game</h2>
+                <div class="set-row"><span class="set-label">Show Coordinates</span><button class="st-toggle" onclick="window.toggleDebug()">OFF</button></div>
+                <div class="set-row"><span class="set-label">Noclip (Creative)</span><button class="st-toggle" id="st-noclip" onclick="window.toggleHack('noclip')">OFF</button></div>
+            </div>
+            <div id="set-controls" class="set-page"><h2 style="border-bottom:2px solid white;">Controls</h2><p>WASD - Move | SPACE - Jump/Fly/Swim | SHIFT - Crouch | E - Inv</p><p>Keybinds: [T] Chat | [F] 3rd Person | [/] Console | [`] Settings</p></div>
+        </div>
+    </div>
+
+    <div id="gm-3d-wrapper" onclick="window.toggleGM()" title="Game Master"><div id="gm-cube"><div class="cube-face face-front"></div><div class="cube-face face-back"></div><div class="cube-face face-right"></div><div class="cube-face face-left"></div><div class="cube-face face-top"></div><div class="cube-face face-bottom"></div></div></div>
+    
+    <div id="ui-layer">
+        <div id="crosshair"></div>
+        <div id="hud">
+            <div id="status-bars"><div class="bar-wrap"><span class="bar-icon">❤️</span><div class="bar-fill" id="health-fill" style="width:100%; background:#D32F2F;"></div><div class="bar-text" id="health-text">20/20</div></div><div class="bar-wrap"><span class="bar-icon">🍗</span><div class="bar-fill" id="hunger-fill" style="width:100%; background:#F57C00;"></div><div class="bar-text" id="hunger-text">20/20</div></div></div>
+            <div id="hotbar"></div>
+        </div>
+        <div id="debug-screen"></div>
+        <div id="chat-window"><div id="chat-history"><div>System: Client Loaded.</div></div><input type="text" id="chat-input" placeholder="..."></div>
+    </div>
+
+    <div id="inventory-screen" class="window-panel">
+        <div id="inv-tabs">
+            <div class="inv-tab-btn active" onclick="window.switchInvTab('backpack', this)">Inventory</div>
+            <div class="inv-tab-btn" onclick="window.switchInvTab('crafting', this)">Crafting</div>
+            <div class="inv-tab-btn" onclick="window.switchInvTab('items', this)">Items</div>
+        </div>
+        <div id="inv-panel-backpack" class="inv-panel active"><div class="storage-label">Backpack</div><div id="backpack-grid" class="storage-grid"></div><div class="storage-label">Hotbar</div><div id="hotbar-grid" class="storage-grid"></div></div>
+        <div id="inv-panel-crafting" class="inv-panel"><div id="crafting-list"></div></div>
+        <div id="inv-panel-items" class="inv-panel"><div id="creative-item-list" class="storage-grid" style="grid-template-columns: repeat(7, 1fr);"></div></div>
+    </div>
+
+    <div id="we-block-select-panel" class="window-panel">
+        <div class="panel-header">
+            <span>Select a Block</span>
+            <span class="close-btn" onclick="this.parentElement.parentElement.style.display = 'none';">X</span>
+        </div>
+        <div id="we-block-grid"></div>
+    </div>
+
+    <div id="gm-panel" class="window-panel" style="width:100%; height:100%; background:rgba(0,0,0,0.4); border:none; display:none;">
+        <div id="gm-container">
+            <div id="gm-sidebar">
+                <div class="gm-cat-btn active" onclick="window.switchTab('common', this)">Common</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('worldedit', this)">WorldEdit</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('effects', this)">Effects</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('values', this)">Values</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('player', this)">Player</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('gamemodes', this)">Gamemodes</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('time', this)">Time</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('hacks', this)">Hacks</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('scripts', this)">Scripts</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('additems', this)">Add Items</div>
+            </div>
+            <div id="gm-content-area">
+                <div id="gm-close" onclick="window.toggleGM()">X</div>
+                <div id="page-common" class="gm-page active"><button class="gm-act-btn" id="gm-fly" onclick="window.toggleFlyPermission()">Enable Flying</button><button class="gm-act-btn" id="gm-debug-btn" onclick="window.toggleDebug()">Enable Debug</button></div>
+                
+                <!-- WORLD EDIT TAB -->
+                <div id="page-worldedit" class="gm-page">
+                    <button class="gm-act-btn" id="we-toggle" onclick="window.toggleWorldEdit()">Toggle Wand Mode</button>
+                    <button class="gm-act-btn" onclick="window.weRun('set', 0)">//cut (Set Air)</button>
+                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('set')">//set</button>
+                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('walls')">//walls</button>
+                    <button class="gm-act-btn" onclick="window.weRun('replace', {from:1, to:3})">//replace Grass Stone</button>
+                </div>
+
+                <div id="page-effects" class="gm-page">
+                    <button class="gm-act-btn" id="eff-nv" onclick="window.toggleEffect('nightVision')">Night Vision</button>
+                    <button class="gm-act-btn" id="eff-fps" onclick="window.toggleEffect('noFps')">No Fps Limit</button>
+                    <button class="gm-act-btn" id="eff-nohurt" onclick="window.toggleEffect('noHurt')">No Hurt Anim</button>
+                    <button class="gm-act-btn" onclick="window.triggerHurtAnim()">Trigger Hurt</button>
+                </div>
+
+                <div id="page-values" class="gm-page"><input type="text" id="val-search" placeholder="Search values..." onkeyup="window.filterValues()"><div id="val-list"></div></div>
+                
+                <div id="page-player" class="gm-page">
+                    <div style="background:rgba(0,0,0,0.5); padding:15px; border:2px solid #555;">
+                        <input type="text" id="nickname-input" placeholder="// Input Nickname">
+                        <div class="nick-row">
+                            <button class="nick-btn" onclick="window.handleNickBtn('enter')">[Enter]</button>
+                            <button class="nick-btn" onclick="window.handleNickBtn('erase')">[Erase]</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+                        <button class="gm-act-btn" onclick="window.modStat('health', 20)">Heal Full</button>
+                        <button class="gm-act-btn" onclick="window.modStat('hunger', 20)">Feed Full</button>
+                        <button class="gm-act-btn" onclick="window.clickTP()">Click TP</button>
+                    </div>
+                </div>
+
+                <div id="page-gamemodes" class="gm-page"><button class="gm-act-btn" onclick="window.setMode(0)">Survival</button><button class="gm-act-btn" onclick="window.setMode(1)">Creative</button><button class="gm-act-btn" onclick="window.setMode(2)">Spectator</button><button class="gm-act-btn" onclick="window.setMode(3)">Adventure</button></div>
+                <div id="page-time" class="gm-page"><button class="gm-act-btn" onclick="window.setTime(0)">Morning</button><button class="gm-act-btn" onclick="window.setTime(1.2)">Noon</button><button class="gm-act-btn" onclick="window.setTime(3.8)">Night</button></div>
+                
+                <div id="page-hacks" class="gm-page">
+                    <button class="gm-act-btn" id="hack-noclip" onclick="window.toggleHack('noclip')">Noclip</button>
+                    <button class="gm-act-btn" id="hack-god" onclick="window.toggleHack('god')">God Mode</button>
+                    <button class="gm-act-btn" id="hack-clicktp" onclick="window.toggleHack('clickTP')">Click TP</button>
+                    <button class="gm-act-btn" id="hack-esp" onclick="window.toggleESP()">ESP</button>
+                </div>
+
+                <div id="page-scripts" class="gm-page">
+                    <textarea id="script-input" placeholder="Script Syntax:&#10;If.HaveItem = TNT.x1 then&#10;Send.Tost = Msg: 'Boom',Color: 'Yellow'&#10;end"></textarea>
+                    <button class="gm-act-btn" onclick="window.runCustomScript()" style="width:200px; margin:auto;">RUN SCRIPT</button>
+                </div>
+                <div id="page-additems" class="gm-page"><!-- Filled by JS --></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+        // --- GLOBAL DECLARATIONS ---
+        let stars; 
+        let socket;
+        let myId = null;
+        let remotePlayers = {};
+        let HOTBAR = new Array(9).fill(null);
+        let BACKPACK = new Array(27).fill(null);
+        let droppedItems = [], mobs = [];
+        let selectedSlot = 0;
+        let selectedAddItem = 0;
+
+        const CLIENT_VERSION = "1.6"; // UPDATED VERSION
+
+        const MODES = { SURVIVAL: 0, CREATIVE: 1, SPECTATOR: 2, ADVENTURE: 3 }; let currentMode = MODES.SURVIVAL;
+        const PLAYER = { w: 0.25, h: 1.8, eyeHeight: 1.62, speed: 4.3, runSpeed: 7.0, crouchSpeed: 1.5, jumpForce: 10, grav: 28, flySpeed: 15, reach: 5 };
+        const TEX = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/';
+        const SHADOW_MODES = ['NO SHADOWS', 'LITE SHADOWS', 'SHADER SHADOWS'];
+        
+        // --- EXPANDED BLOCK LIST ---
+        const BLOCKS = {
+            AIR: {id:0, name:'Air'},
+            GRASS: {id:1, name:'Grass', top:'block/grass_block_top.png', side:'block/grass_block_side.png', bot:'block/dirt.png', tint:0x7CB342, hard:0.6, price:5},
+            DIRT: {id:2, name:'Dirt', tex:'block/dirt.png', hard:0.5, price:2},
+            STONE: {id:3, name:'Stone', tex:'block/stone.png', hard:1.5, price:5},
+            COBBLE: {id:4, name:'Cobblestone', tex:'block/cobblestone.png', hard:2.0, price:3},
+            BEDROCK: {id:7, name:'Bedrock', tex:'block/bedrock.png', hard:999, price:9999},
+            SAND: {id:10, name:'Sand', tex:'block/sand.png', hard:0.6, price:2},
+            GRAVEL: {id:11, name:'Gravel', tex:'block/gravel.png', hard:0.6, price:2},
+            CLAY: {id:12, name:'Clay', tex:'block/clay.png', hard:0.7, price:3},
+            WATER: {id:9, name:'Water', tex:'block/water_still.png', transparent:true, opacity:0.6, liquid:true, price:0, tint:0x3333FF},
+            ICE: {id:79, name:'Ice', tex:'block/ice.png', transparent:true, opacity:0.8, hard:0.5},
+            LOG_OAK: {id:5, name:'Oak Log', side:'block/oak_log.png', top:'block/oak_log_top.png', hard:2.0, price:10},
+            PLANKS_OAK: {id:6, name:'Oak Planks', tex:'block/oak_planks.png', hard:2.0, price:4},
+            LEAVES_OAK: {id:8, name:'Oak Leaves', tex:'block/oak_leaves.png', tint:0x48B518, transparent:true, hard:0.2, price:2},
+            BRICK: {id:32, name:'Bricks', tex:'block/bricks.png', hard:2.0, price:5},
+            GLASS: {id:37, name:'Glass', tex:'block/glass.png', transparent:true, opacity:0.3, hard:0.3, price:3},
+            TNT: {id:52, name:'TNT', side:'block/tnt_side.png', top:'block/tnt_top.png', bot:'block/tnt_bottom.png', hard:0.5, price:20},
+            SWORD_IRON: {id:200, name:'Iron Sword', tex:'item/iron_sword.png', type:'item', dmg:6, price:50},
+            PICK_IRON: {id:202, name:'Iron Pickaxe', tex:'item/iron_pickaxe.png', type:'item', tool:'pick', eff:4, price:50},
+            BEEF: {id:112, name:'Raw Beef', tex:'item/beef.png', type:'item', food:3, price:10},
+        };
+        const B_LIST = Object.values(BLOCKS);
+
+        const RECIPES = [
+            { out: 6, count: 4, in: [{id:5, c:1}] }, 
+            { out: 52, count: 1, in: [{id:10, c:4}, {id:11, c:5}] }, 
+        ];
+
+        const state = { 
+            flying: false, canFly: false, debug: false, f5: false, dead: false,
+            cursorUnlocked: false, chatOpen: false, gmOpen: false, invOpen: false, settingsOpen: false, storeOpen: false, consoleOpen: false,
+            health: 20, hunger: 20, coins: 100, shadows: 1, farView: true, noclip: false, god: false, inWater: false, crosshair: true,
+            clickTP: false, anticheat: true, lastValidPos: new THREE.Vector3(), breaking: false,
+            nightVision: false, noFps: false, noHurt: false, nickname: "", multiplayer: false, esp: false,
+            we: { active: false, pos1: null, pos2: null, currentCommand: null }
+        };
+
+        // --- THREE.JS SETUP ---
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x87CEEB); scene.fog = new THREE.Fog(0x87CEEB, 20, 60);
+        const camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({antialias:false}); renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true; 
+        renderer.shadowMap.type = THREE.BasicShadowMap; 
+        document.body.appendChild(renderer.domElement);
+        
+        const controls = new PointerLockControls(camera, document.body);
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.2); scene.add(amb);
+        const sun = new THREE.DirectionalLight(0xffffff, 1.0); 
+        sun.position.set(50,100,50); 
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(512,512); 
+        sun.shadow.camera.left = -50; sun.shadow.camera.right = 50;
+        sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50;
+        scene.add(sun);
+
+        // --- STARS ---
+        const starsGeo = new THREE.BufferGeometry();
+        const starPos = [];
+        for(let i=0; i<1000; i++) {
+            starPos.push((Math.random()-0.5)*400, (Math.random()-0.5)*200+100, (Math.random()-0.5)*400);
+        }
+        starsGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+        stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({color:0xFFFFFF, size:0.5}));
+        stars.visible = false;
+        scene.add(stars);
+
+        // Texture Loader
+        const loader = new THREE.TextureLoader();
+        const materials = {};
+        
+        function createColorTex(color) {
+            const cv = document.createElement('canvas'); cv.width=32; cv.height=32;
+            const ctx = cv.getContext('2d'); ctx.fillStyle = color; ctx.fillRect(0,0,32,32);
+            const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
+            return t;
+        }
+
+        function getMat(b) {
+            if(b.id === 0) return null;
+            if(materials[b.id]) return materials[b.id];
+            const ld = (p) => loader.load(TEX + p, (t)=>{ t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; });
+            const setProps = (t) => { t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+            let m;
+            if(b.type === 'item') {
+                m = new THREE.MeshBasicMaterial({map:ld(b.tex) || createColorTex('magenta'), transparent:true});
+            } else if(b.top) {
+                const s=new THREE.MeshLambertMaterial({map:setProps(ld(b.side))}); 
+                const t=new THREE.MeshLambertMaterial({map:setProps(ld(b.top))}); 
+                const bot=new THREE.MeshLambertMaterial({map:setProps(ld(b.bot||b.side))});
+                if(b.tint) t.color.setHex(b.tint);
+                m = [s,s,t,bot,s,s];
+            } else {
+                m = new THREE.MeshLambertMaterial({map:setProps(ld(b.tex)), transparent: !!b.transparent, alphaTest: b.transparent && !b.liquid ? 0.5 : 0});
+                if(b.tint) m.color.setHex(b.tint);
+                if(b.opacity) { m.opacity = b.opacity; m.transparent = true; }
+            }
+            materials[b.id] = m; return m;
+        }
+        B_LIST.forEach(getMat);
+
+        const geo = new THREE.BoxGeometry(1,1,1);
+        const instancedMeshes = {};
+        const voxels = new Map();
+        const dummy = new THREE.Object3D();
+
+        function getIMesh(id) {
+            if(instancedMeshes[id]) return instancedMeshes[id];
+            const b = B_LIST.find(x => x.id === id);
+            const m = new THREE.InstancedMesh(geo, materials[id], 10000);
+            m.castShadow = (id !== BLOCKS.WATER.id && !b.transparent); 
+            m.receiveShadow=true; 
+            scene.add(m);
+            instancedMeshes[id] = m; m.count = 0; return m;
+        }
+
+        function setBlock(x,y,z, id) {
+            const k = `${x},${y},${z}`;
+            if(voxels.has(k)) removeBlock(x,y,z);
+            if(id === 0) return;
+            const m = getIMesh(id);
+            if(m.count >= 10000) return;
+            dummy.position.set(x,y,z); dummy.updateMatrix();
+            m.setMatrixAt(m.count, dummy.matrix);
+            voxels.set(k, {id, idx: m.count});
+            m.count++; m.instanceMatrix.needsUpdate = true;
+        }
+
+        function removeBlock(x,y,z) {
+            const k = `${x},${y},${z}`; const v = voxels.get(k);
+            if(!v) return 0;
+            const m = instancedMeshes[v.id];
+            const last = m.count - 1;
+            const mat = new THREE.Matrix4();
+            m.getMatrixAt(last, mat);
+            m.setMatrixAt(v.idx, mat);
+            for(let [key, val] of voxels) { 
+                if(val.id === v.id && val.idx === last) { 
+                    val.idx = v.idx; break; 
+                } 
+            }
+            m.count--; m.instanceMatrix.needsUpdate = true;
+            voxels.delete(k); return v.id;
+        }
+
+        function generateWorld() {
+            const size = 60;
+            for(let x=-size; x<size; x++) {
+                for(let z=-size; z<size; z++) {
+                    setBlock(x, -8, z, BLOCKS.BEDROCK.id);
+                    setBlock(x, -7, z, BLOCKS.STONE.id);
+                    setBlock(x, -6, z, BLOCKS.DIRT.id);
+                    setBlock(x, -5, z, BLOCKS.GRASS.id);
+                }
+            }
+        }
+
+        generateWorld();
+        camera.position.set(0, 10, 0);
+
+        const handGroup = new THREE.Group(); camera.add(handGroup);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.9,0.3), new THREE.MeshLambertMaterial({color:0xB5836F}));
+        arm.position.set(0.4, -0.6, -0.6); arm.rotation.set(Math.PI/6, 0, 0);
+        const itemMesh = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4), new THREE.MeshBasicMaterial({visible:false}));
+        itemMesh.position.set(0, -0.4, -0.2); arm.add(itemMesh); handGroup.add(arm); scene.add(camera);
+
+        const selBox = new THREE.Mesh(new THREE.BoxGeometry(1.01,1.01,1.01), new THREE.MeshBasicMaterial({color:0, wireframe:true}));
+        scene.add(selBox);
+        const crackMesh = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0, wireframe:true, transparent:true, opacity:0}));
+        scene.add(crackMesh);
+        
+        // World Edit Visuals
+        const weBox1 = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0xFF0000, wireframe:true, transparent:true, opacity:0.8}));
+        const weBox2 = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0x0000FF, wireframe:true, transparent:true, opacity:0.8}));
+        weBox1.visible = false; weBox2.visible = false;
+        scene.add(weBox1); scene.add(weBox2);
+
+        const vel = new THREE.Vector3();
+        const keys = {};
+        const ray = new THREE.Raycaster();
+        let lastSpace = 0;
+        let miningBlock = null;
+        let lastBreakTime = 0;
+
+        // --- MOBS ---
+        class Mob {
+            constructor(x, y, z) {
+                this.pos = new THREE.Vector3(x, y, z);
+                this.vel = new THREE.Vector3();
+                this.type = Math.random() > 0.5 ? 'cow' : 'pig';
+                this.mesh = new THREE.Group();
+                const color = this.type === 'cow' ? 0x333333 : 0xFFC0CB;
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.9), new THREE.MeshLambertMaterial({color}));
+                body.position.y = 0.6;
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color}));
+                head.position.set(0, 1.1, 0.6);
+                this.mesh.add(body, head);
+                this.mesh.position.copy(this.pos);
+                scene.add(this.mesh);
+                this.moveTimer = 0; this.hp = 10;
+            }
+            update(dt) {
+                dt = Math.min(dt, 0.1);
+                this.moveTimer -= dt;
+                if(this.moveTimer <= 0) {
+                    this.moveTimer = 2 + Math.random()*3;
+                    const angle = Math.random() * Math.PI * 2;
+                    this.vel.x = Math.sin(angle) * 1.5; this.vel.z = Math.cos(angle) * 1.5;
+                    this.mesh.rotation.y = angle;
+                }
+                this.vel.y -= 20 * dt;
+                let nextX = this.pos.x + this.vel.x * dt;
+                if(!this.checkWall(nextX, this.pos.y, this.pos.z)) this.pos.x = nextX; else this.vel.x *= -1;
+                let nextZ = this.pos.z + this.vel.z * dt;
+                if(!this.checkWall(this.pos.x, this.pos.y, nextZ)) this.pos.z = nextZ; else this.vel.z *= -1;
+                this.pos.y += this.vel.y * dt;
+                const floorY = Math.floor(this.pos.y);
+                const v = voxels.get(`${Math.round(this.pos.x)},${floorY},${Math.round(this.pos.z)}`);
+                if(v && v.id !== 0) { if(v.id === BLOCKS.WATER.id) this.vel.y += 10 * dt; else { this.pos.y = floorY + 1; this.vel.y = 0; } }
+                this.mesh.position.copy(this.pos);
+            }
+            checkWall(x, y, z) {
+                const bx = Math.round(x); const by = Math.floor(y + 0.5); const bz = Math.round(z);
+                const v = voxels.get(`${bx},${by},${bz}`);
+                return (v && v.id !== 0 && v.id !== BLOCKS.WATER.id);
+            }
+            hit() {
+                this.hp -= 5;
+                this.mesh.children.forEach(c => c.material.color.setHex(0xFF0000));
+                setTimeout(() => { this.mesh.children.forEach(c => c.material.color.setHex(this.type==='cow'?0x333333:0xFFC0CB)); }, 200);
+                if(this.hp <= 0) {
+                    scene.remove(this.mesh); mobs = mobs.filter(m => m !== this);
+                    dropItem(this.pos.x, this.pos.y, this.pos.z, BLOCKS.BEEF.id, 2);
+                }
+            }
+        }
+        function spawnMob(x,y,z) { mobs.push(new Mob(x,y,z)); }
+
+function checkCol(pos, axis) {
+            if(state.noclip || currentMode === MODES.SPECTATOR) return false;
+            const r = PLAYER.w;
+            const h = PLAYER.h;
+            // Use smaller buffer for checking to allow fitting through 1-block holes
+            const minX = Math.floor(pos.x - r + 0.01), maxX = Math.floor(pos.x + r - 0.01);
+            const minY = Math.floor(pos.y + 0.01), maxY = Math.floor(pos.y + h - 0.01);
+            const minZ = Math.floor(pos.z - r + 0.01), maxZ = Math.floor(pos.z + r - 0.01);
+            
+            for(let x=minX; x<=maxX; x++) {
+                for(let y=minY; y<=maxY; y++) {
+                    for(let z=minZ; z<=maxZ; z++) {
+                        const v = voxels.get(`${x},${y},${z}`);
+                        if(v) {
+                            const b = B_LIST.find(i => i.id === v.id);
+                            if(b && !b.liquid && !b.transparent) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function checkLiquid(pos) {
+            const v = voxels.get(`${Math.floor(pos.x)},${Math.floor(pos.y)},${Math.floor(pos.z)}`);
+            if(v) {
+                 const b = B_LIST.find(i => i.id === v.id);
+                 return b && b.liquid;
+            }
+            return false;
+        }
+
+        function dropItem(x, y, z, id, count, forceDir = false) {
+            if(!id) return;
+            const b = B_LIST.find(v => v.id === id);
+            let mat;
+            if(b.type === 'item') {
+                 mat = new THREE.MeshBasicMaterial({map: materials[id].map, transparent:true});
+            } else {
+                 mat = materials[id] instanceof Array ? materials[id][0] : materials[id];
+            }
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3), mat);
+            m.position.set(x,y,z);
+            
+            const it = {mesh:m, vel: new THREE.Vector3((Math.random()-0.5)*5, 5, (Math.random()-0.5)*5), id:id, count:count};
+            if(forceDir) {
+                const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+                it.vel.copy(fwd).multiplyScalar(8); it.vel.y = 3;
+            }
+            scene.add(m);
+            droppedItems.push(it);
+        }
+
+        // --- EXPORTED FUNCTIONS (unchanged) ---
+
+        window.addItemToInv = (id, count=1) => {
+            if(!id) return;
+            // Check Hotbar stack
+            for(let i=0; i<HOTBAR.length; i++) {
+                if(HOTBAR[i] && HOTBAR[i].id === id && HOTBAR[i].count < 64) { HOTBAR[i].count += count; window.renderHotbar(); window.updateHand(); return; }
+            }
+            // Check Hotbar empty
+            for(let i=0; i<HOTBAR.length; i++) {
+                if(!HOTBAR[i]) { HOTBAR[i] = {id:id, count:count}; window.renderHotbar(); window.updateHand(); return; }
+            }
+            // Check Backpack stack
+            for(let i=0; i<BACKPACK.length; i++) {
+                if(BACKPACK[i] && BACKPACK[i].id === id && BACKPACK[i].count < 64) { BACKPACK[i].count += count; return; }
+            }
+            // Check Backpack empty
+             for(let i=0; i<BACKPACK.length; i++) {
+                if(!BACKPACK[i]) { BACKPACK[i] = {id:id, count:count}; return; }
+            }
+            window.pushNotify("Inventory Full!", "off");
+        };
+
+        window.renderHotbar = () => {
+            const div = document.getElementById('hotbar');
+            div.innerHTML = '';
+            HOTBAR.forEach((item, i) => {
+                const d = document.createElement('div');
+                d.className = 'slot ' + (i === selectedSlot ? 'active' : '');
+                if(item) {
+                    const b = B_LIST.find(x => x.id === item.id);
+                    const img = document.createElement('img');
+                    let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                    img.src = src;
+                    d.appendChild(img);
+                    const c = document.createElement('span'); c.className='count'; c.innerText=item.count;
+                    d.appendChild(c);
+                }
+                d.onclick = () => { selectedSlot = i; window.renderHotbar(); window.updateHand(); };
+                div.appendChild(d);
+            });
+        };
+
+        window.updateHand = () => {
+            const item = HOTBAR[selectedSlot];
+            if(item) {
+                const b = B_LIST.find(x => x.id === item.id);
+                const tex = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                new THREE.TextureLoader().load(tex, (t)=>{ 
+                    t.magFilter=THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; 
+                    itemMesh.material.map = t; itemMesh.material.needsUpdate=true; 
+                    itemMesh.visible = true;
+                });
+                arm.rotation.set(-Math.PI/12, 0, 0);
+                arm.position.set(0.4, -0.4, -0.6);
+            } else {
+                itemMesh.visible = false;
+                arm.rotation.set(Math.PI/6, 0, 0);
+                arm.position.set(0.4, -0.6, -0.6);
+            }
+        };
+        
+        window.renderInv = () => {
+            const grid = document.getElementById('backpack-grid');
+            grid.innerHTML = '';
+            BACKPACK.forEach(item => {
+                 const d = document.createElement('div');
+                 d.className = 'inv-item-3d';
+                 if(item) {
+                    const b = B_LIST.find(x => x.id === item.id);
+                    let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                    d.innerHTML = `<img src="${src}"><span style="position:absolute;bottom:0;right:0;color:white;font-weight:bold;font-size:10px;">${item.count}</span>`;
+                 }
+                 grid.appendChild(d);
+            });
+            const hbGrid = document.getElementById('hotbar-grid');
+            hbGrid.innerHTML = '';
+            HOTBAR.forEach((item, i) => {
+                 const d = document.createElement('div');
+                 d.className = 'inv-item-3d' + (selectedSlot===i?' selected':'');
+                 if(item) {
+                    const b = B_LIST.find(x => x.id === item.id);
+                    let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                    d.innerHTML = `<img src="${src}"><span style="position:absolute;bottom:0;right:0;color:white;font-weight:bold;font-size:10px;">${item.count}</span>`;
+                 }
+                 hbGrid.appendChild(d);
+            });
+        };
+
+        window.renderCreativeLists = () => {
+             const div = document.getElementById('creative-item-list');
+             const gmDiv = document.getElementById('page-additems');
+             let invHtml = '';
+             let gmHtml = '';
+             B_LIST.forEach(b => {
+                 if(b.id === 0) return;
+                 let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                 // Inventory Tab: Add 64 directly
+                 const elInv = `<div class="inv-item-3d" onclick="window.addItemToInv(${b.id}, 64)" title="${b.name}">
+                     <img src="${src}">
+                 </div>`;
+                 
+                 // GM Tab: Open Qty Modal
+                 const elGm = `<div class="inv-item-3d" onclick="window.openItemQuantityModal(${b.id})" title="${b.name}">
+                     <img src="${src}"><span style="position:absolute; bottom:0; width:100%; text-align:center; font-size:9px; background:rgba(0,0,0,0.5); color:white;">${b.name}</span>
+                 </div>`;
+                 invHtml += elInv;
+                 gmHtml += elGm;
+             });
+             div.innerHTML = invHtml;
+             gmDiv.innerHTML = gmHtml;
+        };
+        
+        // Item Modal Logic
+        window.openItemQuantityModal = (id) => {
+            selectedAddItem = id;
+            const b = B_LIST.find(x => x.id === id);
+            document.getElementById('qty-item-name').innerText = b.name;
+            document.getElementById('qty-slider').value = 1;
+            document.getElementById('qty-input').value = 1;
+            document.getElementById('gm-panel').style.display = 'none'; // Close GM
+            document.getElementById('item-qty-modal').style.display = 'flex';
+        };
+
+        window.confirmAddItem = () => {
+            const count = parseInt(document.getElementById('qty-input').value);
+            if(count > 0) window.addItemToInv(selectedAddItem, count);
+            document.getElementById('item-qty-modal').style.display = 'none';
+        };
+
+        window.renderValuesPanel = () => {
+            const list = document.getElementById('val-list');
+            const px = camera.position.x.toFixed(2), py = camera.position.y.toFixed(2), pz = camera.position.z.toFixed(2);
+            let html = `
+            <div class="val-row"><span>Position X</span><input class="val-inp" value="${px}" onchange="camera.position.x=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Position Y</span><input class="val-inp" value="${py}" onchange="camera.position.y=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Position Z</span><input class="val-inp" value="${pz}" onchange="camera.position.z=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Speed</span><input class="val-inp" value="${PLAYER.speed}" onchange="PLAYER.speed=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Jump Height</span><input class="val-inp" value="${PLAYER.jumpForce}" onchange="PLAYER.jumpForce=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Gravity</span><input class="val-inp" value="${PLAYER.grav}" onchange="PLAYER.grav=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Reach</span><input class="val-inp" value="${PLAYER.reach}" onchange="PLAYER.reach=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Player Width</span><input class="val-inp" value="${PLAYER.w}" onchange="PLAYER.w=parseFloat(this.value)"></div>
+            <div class="val-row"><span>Player Height</span><input class="val-inp" value="${PLAYER.h}" onchange="PLAYER.h=parseFloat(this.value)"></div>
+            `;
+            list.innerHTML = html;
+        };
+
+        window.renderStore = () => {
+            const c = document.getElementById('store-content');
+            c.innerHTML = '';
+            document.getElementById('store-balance').innerText = "Coins: " + state.coins;
+            B_LIST.forEach(b => {
+                if(b.price) {
+                     const d = document.createElement('div');
+                     d.className = 'store-item';
+                     let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                     d.innerHTML = `<img src="${src}" width="32"><span class="store-price">$${b.price}</span>`;
+                     d.onclick = () => {
+                         if(state.coins >= b.price) {
+                             state.coins -= b.price;
+                             window.addItemToInv(b.id, 1);
+                             window.renderStore();
+                         } else {
+                             window.pushNotify("Not enough coins!", 'off');
+                         }
+                     };
+                     c.appendChild(d);
+                }
+            });
+        };
+
+        window.setMode = (m) => {
+            // Reset to Survival defaults first
+            state.god = false;
+            state.canFly = false;
+            state.flying = false;
+            state.noclip = false;
+            document.getElementById('hud').style.display = 'block';
+            document.getElementById('top-left-bar').style.display = 'flex';
+            document.getElementById('status-bars').style.display = 'flex';
+
+            currentMode = m;
+            let mName = "Survival";
+
+            switch(m) {
+                case MODES.CREATIVE:
+                    mName = "Creative";
+                    state.god = true;
+                    state.canFly = true;
+                    state.flying = true;
+                    document.getElementById('status-bars').style.display = 'none';
+                    break;
+                case MODES.SPECTATOR:
+                    mName = "Spectator";
+                    state.god = true;
+                    state.canFly = true;
+                    state.flying = true;
+                    state.noclip = true;
+                    document.getElementById('hud').style.display = 'none';
+                    document.getElementById('top-left-bar').style.display = 'none';
+                    handGroup.visible = false;
+                    break;
+                case MODES.ADVENTURE:
+                    mName = "Adventure";
+                    break;
+            }
+
+            if(m !== MODES.SPECTATOR) {
+                 handGroup.visible = !state.f5;
+            }
+
+            window.pushNotify("Gamemode: " + mName, "info");
+            const notif = document.getElementById('mode-notify');
+            notif.innerText = mName + " Mode";
+            notif.style.display = 'block';
+            setTimeout(() => notif.style.display='none', 2000);
+        };
+
+        window.updateHUD = () => {
+            document.getElementById('health-text').innerText = Math.ceil(state.health) + "/20";
+            document.getElementById('health-fill').style.width = (state.health/20)*100 + "%";
+            document.getElementById('hunger-text').innerText = Math.ceil(state.hunger) + "/20";
+            document.getElementById('hunger-fill').style.width = (state.hunger/20)*100 + "%";
+        };
+        
+        window.takeDamage = (amt) => {
+            if(state.god || currentMode === MODES.CREATIVE || currentMode === MODES.SPECTATOR) return;
+            state.health = Math.max(0, state.health - amt);
+            window.updateHUD();
+            window.triggerHurtAnim();
+            if(state.health <= 0) {
+                state.dead = true;
+                document.exitPointerLock();
+                document.getElementById('death-screen').style.display = 'flex';
+            }
+        };
+        
+        window.modStat = (stat, val) => {
+            if(stat === 'health') state.health = val;
+            if(stat === 'hunger') state.hunger = val;
+            window.updateHUD();
+        };
+
+        window.toggleShadows = () => {
+            state.shadows = (state.shadows + 1) % 3;
+            const btn = document.getElementById('st-shadows');
+            btn.innerText = SHADOW_MODES[state.shadows];
+            if(state.shadows === 0) { renderer.shadowMap.enabled = false; sun.castShadow = false; btn.className = "st-toggle"; } 
+            else if(state.shadows === 1) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; sun.castShadow = true; btn.className = "st-toggle on"; } 
+            else { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; btn.className = "st-toggle on"; }
+            Object.values(materials).forEach(m => { if(Array.isArray(m)) m.forEach(sm => sm.needsUpdate = true); else m.needsUpdate = true; });
+        };
+
+        window.toggleView = () => {
+            state.farView = !state.farView;
+            camera.far = state.farView ? 1000 : 200;
+            scene.fog.far = state.farView ? 60 : 30;
+            camera.updateProjectionMatrix();
+            document.getElementById('st-view').classList.toggle('on');
+            document.getElementById('st-view').innerText = state.farView ? 'FAR' : 'NEAR';
+        };
+
+        window.updateFOV = (v) => { camera.fov = v; camera.updateProjectionMatrix(); };
+        
+        window.handleNickBtn = (action) => {
+            const inp = document.getElementById('nickname-input');
+            if(action === 'enter') {
+                if(inp.value.trim() !== "") {
+                    state.nickname = inp.value;
+                    window.pushNotify(`Nickname set to: ${state.nickname}`, 'success');
+                }
+            } else if (action === 'erase') {
+                inp.value = "";
+            }
+        };
+
+        window.toggleWorldEdit = () => {
+             state.we.active = !state.we.active;
+             document.getElementById('we-toggle').classList.toggle('on');
+             document.getElementById('we-indicator').style.display = state.we.active ? 'block' : 'none';
+             window.pushNotify(state.we.active ? "WorldEdit Wand: Enabled" : "WorldEdit Wand: Disabled", state.we.active ? 'on' : 'off');
+        };
+
+        window.showWeBlockPicker = (command) => {
+            state.we.currentCommand = command;
+            const grid = document.getElementById('we-block-grid');
+            grid.innerHTML = '';
+            B_LIST.forEach(b => {
+                if(b.id === 0) return;
+                 let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                 const el = document.createElement('div');
+                 el.className = 'inv-item-3d';
+                 el.title = b.name;
+                 el.onclick = () => window.executeWeCommand(b.id);
+                 el.innerHTML = `<img src="${src}">`;
+                 grid.appendChild(el);
+            });
+            document.getElementById('we-block-select-panel').style.display = 'flex';
+        };
+
+        window.executeWeCommand = (blockId) => {
+            if (state.we.currentCommand) {
+                window.weRun(state.we.currentCommand, blockId);
+            }
+            document.getElementById('we-block-select-panel').style.display = 'none';
+            state.we.currentCommand = null;
+        };
+
+        window.weRun = (cmd, arg) => {
+            if(!state.we.pos1 || !state.we.pos2) { window.pushNotify("Set Pos1 (Left) and Pos2 (Right) first!", "off"); return; }
+            const x1 = Math.min(state.we.pos1.x, state.we.pos2.x), x2 = Math.max(state.we.pos1.x, state.we.pos2.x);
+            const y1 = Math.min(state.we.pos1.y, state.we.pos2.y), y2 = Math.max(state.we.pos1.y, state.we.pos2.y);
+            const z1 = Math.min(state.we.pos1.z, state.we.pos2.z), z2 = Math.max(state.we.pos1.z, state.we.pos2.z);
+            
+            let changes = [];
+            let count = 0;
+
+            if(cmd === 'set') {
+                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
+                    setBlock(x,y,z, arg);
+                    changes.push({x:x, y:y, z:z, id:arg});
+                    count++;
+                }
+            } 
+            else if(cmd === 'walls') {
+                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
+                    if(x===x1 || x===x2 || z===z1 || z===z2) {
+                        setBlock(x,y,z, arg);
+                        changes.push({x:x, y:y, z:z, id:arg});
+                        count++;
+                    }
+                }
+            }
+            else if(cmd === 'replace') {
+                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
+                    const v = voxels.get(`${x},${y},${z}`);
+                    if(v && v.id === arg.from) {
+                        setBlock(x,y,z, arg.to);
+                        changes.push({x:x, y:y, z:z, id:arg.to});
+                        count++;
+                    }
+                }
+            }
+
+            window.pushNotify(`WorldEdit: Changed ${count} blocks`, "success");
+            if(state.multiplayer && socket.readyState === 1) {
+                socket.send(JSON.stringify({type: 'bulk_block_update', changes: changes}));
+            }
+        };
+        
+        window.clickTP = () => { 
+            ray.setFromCamera(new THREE.Vector2(0,0), camera); 
+            const hits = ray.intersectObjects(Object.values(instancedMeshes)); 
+            if(hits.length>0) { 
+                const pt=hits[0].point; 
+                // Move slightly up to avoid stuck in floor
+                camera.position.set(pt.x, pt.y + PLAYER.h + 0.5, pt.z); 
+                vel.set(0,0,0); 
+                window.pushNotify("Teleported!", "success");
+            } 
+        };
+        window.dropHeld = () => { const s=HOTBAR[selectedSlot]; if(s){ dropItem(camera.position.x, camera.position.y, camera.position.z, s.id, 1, true); s.count--; if(s.count<=0) HOTBAR[selectedSlot]=null; window.renderHotbar(); window.updateHand(); } };
+
+        window.tryCraft = (idx) => {
+             const r = RECIPES[idx];
+             let canCraft = true;
+             r.in.forEach(ing => { if(!window.checkInventoryFor(ing.id, ing.c)) canCraft = false; });
+             if(canCraft) {
+                 r.in.forEach(ing => window.consumeItems(ing.id, ing.c));
+                 window.addItemToInv(r.out, r.count);
+                 window.pushNotify(`Crafted ${r.count} ${B_LIST.find(b=>b.id===r.out).name}`, 'success');
+                 window.renderCraft(); 
+             }
+        };
+        
+        window.renderCraft = () => {
+             const list = document.getElementById('crafting-list');
+             list.innerHTML = '';
+             RECIPES.forEach((r, idx) => {
+                 const outB = B_LIST.find(b => b.id === r.out);
+                 const row = document.createElement('div');
+                 row.className = 'craft-row';
+                 let canCraft = true;
+                 let costStr = "";
+                 r.in.forEach(ing => {
+                     const ingB = B_LIST.find(b => b.id === ing.id);
+                     costStr += `${ingB.name} x${ing.c} `;
+                     if(!window.checkInventoryFor(ing.id, ing.c)) canCraft = false;
+                 });
+                 if(!canCraft) row.classList.add('disabled');
+                 else row.onclick = () => window.tryCraft(idx);
+                 let src = outB.type === 'item' ? TEX+outB.tex : (outB.tex ? TEX+outB.tex : TEX+outB.side);
+                 row.innerHTML = `<img class="craft-icon" src="${src}"><div class="craft-name">${outB.name} x${r.count}</div><div class="craft-cost">${costStr}</div>`;
+                 list.appendChild(row);
+             });
+        };
+
+        // --- NETWORKING FUNCTIONS (MODIFIED) ---
+        
+        // Helper function to determine if the address is likely local or proxied (needs ws instead of wss)
+        function isLocalOrPlayit(ip) {
+            const lowIp = ip.toLowerCase();
+            return lowIp.startsWith('localhost') || 
+                   lowIp.startsWith('127.0.0.1') || 
+                   lowIp.includes('playit.gg') ||
+                   lowIp.includes('gl.at.ply.gg'); // Specific to the issue domain
+        }
+
+        window.startSingleplayer = () => {
+            document.getElementById('title-screen').style.display = 'none';
+            document.getElementById('ui-layer').style.pointerEvents = 'none';
+            document.getElementById('top-left-bar').style.display = 'flex';
+            document.getElementById('gm-3d-wrapper').style.display = 'block';
+            document.getElementById('custom-ui-area').style.display = 'flex';
+            
+            controls.unlock();
+            const hint = document.getElementById('cursor-lock-hint');
+            hint.innerText = 'Click or Press [-] to lock mouse';
+            hint.style.display = 'block';
+
+            const n = document.getElementById('start-nick').value;
+            if(n) state.nickname = n;
+            window.setMode(MODES.SURVIVAL); // Start in survival
+        };
+
+        window.startMultiplayer = () => {
+            const ip = document.getElementById('server-ip').value || "localhost:8765";
+            const n = document.getElementById('start-nick').value || "Steve";
+            state.nickname = n;
+            state.multiplayer = true;
+            
+            const status = document.getElementById('server-status');
+            status.style.display = "block";
+            status.innerText = "Status: Initializing connection...";
+            
+            const isLocal = isLocalOrPlayit(ip);
+            
+            // Connection attempt wrapper
+            const attemptConnect = (proto, addr, isFallback = false) => {
+                status.innerText = `Status: Connecting using ${proto}://${addr}...`;
+                
+                // Clear existing socket listeners if reconnecting
+                if (socket) {
+                    socket.onopen = socket.onerror = socket.onclose = null;
+                }
+                
+                try {
+                    socket = new WebSocket(`${proto}://${addr}`);
+                } catch (error) {
+                    console.error("WebSocket creation error:", error);
+                    status.innerText = `Status: Failed to create WebSocket object for ${proto}.`;
+                    return;
+                }
+
+                socket.onopen = () => {
+                    status.innerText = "Status: Connected! Joining...";
+                    socket.send(JSON.stringify({ type: 'init', name: state.nickname, version: CLIENT_VERSION }));
+                    window.startSingleplayer(); 
+                };
+
+                socket.onerror = (e) => { 
+                    console.error(`WebSocket connection failed with ${proto}:`, e);
+                    
+                    if (proto === 'wss' && !isFallback) {
+                        // If WSS failed (and we weren't forced into WS), try WS as a fallback
+                        status.innerText = "Status: Secure connection failed. Retrying with insecure WS...";
+                        attemptConnect('ws', addr, true);
+                    } else if (proto === 'ws') {
+                        // If WS failed immediately (e.g., due to browser security settings)
+                        status.innerText = `Status: Insecure WS connection failed (Tried ${addr}).`
+                            + `\n\nPossible Fix: Your browser (LibreWolf/Firefox) may be forcing WSS. Disable HTTPS-Only Mode for this page or use a server that supports WSS.`;
+                    } else {
+                        // Generic failure
+                        status.innerText = `Status: Connection Failed. Server unreachable or protocol blocked. (Tried ${proto})`;
+                    }
+                };
+
+                socket.onclose = () => { 
+                    if(document.getElementById('title-screen').style.display === 'none' && document.getElementById('kick-screen').style.display === 'none') {
+                        // Check if closure was due to an error before establishing connection
+                        if (socket.readyState !== WebSocket.OPEN) {
+                             status.innerText = "Status: Disconnected unexpectedly.";
+                        } else {
+                             alert("Disconnected from server");
+                             location.reload();
+                        }
+                    }
+                };
+                
+                // Set the onmessage listener for data reception
+                socket.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'kick') {
+                        document.exitPointerLock();
+                        document.getElementById('ui-layer').style.display = 'none';
+                        document.getElementById('kick-screen').style.display = 'flex';
+                        document.getElementById('kick-reason-text').innerText = data.reason;
+                        socket.close();
+                    }
+                    else if(data.type === 'init') {
+                        myId = data.id;
+                        if(data.world_changes) {
+                            data.world_changes.forEach(c => setBlock(c.x, c.y, c.z, c.id));
+                        }
+                    }
+                    else if(data.type === 'player_update') {
+                        if(data.id === myId) return;
+                        updateRemotePlayer(data.id, data.pos, data.rot, data.name);
+                    }
+                    else if(data.type === 'player_leave') {
+                        if(remotePlayers[data.id]) {
+                            scene.remove(remotePlayers[data.id].mesh);
+                            delete remotePlayers[data.id];
+                            updateTabList();
+                        }
+                    }
+                    else if(data.type === 'block_update') {
+                        setBlock(data.x, data.y, data.z, data.id);
+                    }
+                    else if(data.type === 'bulk_block_update') {
+                        data.changes.forEach(c => setBlock(c.x, c.y, c.z, c.id));
+                    }
+                    else if(data.type === 'chat') {
+                        const hist = document.getElementById('chat-history');
+                        hist.innerHTML += `<div>${data.msg}</div>`;
+                        hist.scrollTop = hist.scrollHeight;
+                    }
+                };
+            };
+            
+            // Start the connection process
+            if (isLocal) {
+                // If known insecure address (playit.gg, localhost), try WS first.
+                attemptConnect('ws', ip); 
+            } else {
+                // Otherwise, try WSS first, with WS as a fallback if WSS fails.
+                attemptConnect('wss', ip);
+            }
+        };
+
+        function updateRemotePlayer(id, pos, rot, name) {
+            if(!remotePlayers[id]) {
+                const group = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.4), new THREE.MeshLambertMaterial({color:0x0000FF})); 
+                body.position.y = 0.9; 
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color:0xFFCCAA})); 
+                head.position.y = 1.9;
+                
+                // Nametag
+                const cv = document.createElement('canvas');
+                const ctx = cv.getContext('2d');
+                cv.width = 512; cv.height = 128;
+                ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(0, 0, 512, 128);
+                ctx.fillStyle = "white"; ctx.font = "bold 60px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+                ctx.fillText(name, 256, 64);
+                const tex = new THREE.CanvasTexture(cv);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true}));
+                sprite.position.y = 2.6; sprite.scale.set(4, 1, 1);
+                
+                if(state.esp) {
+                    body.material.depthTest = false; body.renderOrder = 999; body.material.emissive = new THREE.Color(0xFF0000);
+                    head.material.depthTest = false; head.renderOrder = 999;
+                    sprite.material.depthTest = false; sprite.renderOrder = 1000;
+                }
+
+                group.add(body, head, sprite);
+                scene.add(group);
+                remotePlayers[id] = { mesh: group, name: name };
+                updateTabList();
+            }
+            const p = remotePlayers[id].mesh;
+            p.position.set(pos.x, pos.y, pos.z);
+            p.rotation.y = rot;
+        }
+
+        function updateTabList() {
+            const list = document.getElementById('tab-content');
+            let html = `<div class="tab-row"><span><img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/item/diamond_sword.png"><span class="tab-name" style="color:#55FF55;">${state.nickname} (You)</span></span><span class="tab-ping">0ms</span></div>`;
+            for(let id in remotePlayers) html += `<div class="tab-row"><span><img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/item/diamond_sword.png"><span class="tab-name">${remotePlayers[id].name}</span></span><span class="tab-ping">0ms</span></div>`;
+            list.innerHTML = html;
+        }
+
+        window.toggleESP = () => {
+            state.esp = !state.esp;
+            document.getElementById('hack-esp').classList.toggle('on');
+            window.pushNotify(state.esp ? "ESP Enabled!" : "ESP Disabled!", state.esp ? "on" : "off");
+            for(let id in remotePlayers) {
+                const group = remotePlayers[id].mesh;
+                group.traverse((obj) => {
+                    if(obj.isMesh || obj.isSprite) {
+                        if(obj.material) {
+                            obj.material.depthTest = !state.esp;
+                            obj.material.depthWrite = !state.esp;
+                            obj.renderOrder = state.esp ? 999 : 0;
+                            if(obj.isMesh) obj.material.emissive = state.esp ? new THREE.Color(0xFF0000) : new THREE.Color(0x000000);
+                        }
+                    }
+                });
+            }
+        };
+
+        window.pushNotify = (msg, type) => {
+            const area = document.getElementById('notification-area');
+            const div = document.createElement('div');
+            div.className = `notify-toast ${type}`;
+            div.innerHTML = `
+                <div class="notify-content">${msg}</div>
+                <div class="notify-close" onclick="this.parentElement.remove()">X</div>
+                <div class="notify-progress"></div>
+            `;
+            area.appendChild(div);
+            // Auto remove after animation (3.3s to be safe)
+            setTimeout(() => { 
+                if(div.parentElement) {
+                    div.style.animation = "fadeOut 0.5s forwards"; 
+                    setTimeout(() => div.remove(), 500); 
+                }
+            }, 3000);
+        };
+
+        window.logConsole = (msg, type="info") => {
+            const hist = document.getElementById('console-history');
+            const div = document.createElement('div');
+            div.className = `console-msg ${type}`;
+            div.innerText = msg;
+            hist.appendChild(div);
+            hist.scrollTop = hist.scrollHeight;
+        };
+
+        window.lockControls = () => { controls.lock(); state.lastValidPos.copy(camera.position); };
+        window.unstuck = () => { camera.position.y += 2; vel.set(0,0,0); };
+        window.respawn = () => { state.dead=false; state.health=20; camera.position.set(0,30,0); document.getElementById('death-screen').style.display='none'; controls.lock(); window.updateHUD(); state.lastValidPos.copy(camera.position); };
+        
+        window.switchInvTab = (t, el) => { document.querySelectorAll('.inv-tab-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.inv-panel').forEach(p=>p.classList.remove('active')); document.getElementById('inv-panel-'+t).classList.add('active'); if(t==='items') window.renderCreativeLists(); if(t==='crafting') window.renderCraft(); };
+        window.toggleGM = () => { state.gmOpen=!state.gmOpen; document.getElementById('gm-panel').style.display=state.gmOpen?'flex':'none'; if(state.gmOpen){state.cursorUnlocked=true;controls.unlock();window.renderValuesPanel();window.renderCreativeLists();}else controls.lock(); };
+        window.toggleSettings = () => { state.settingsOpen=!state.settingsOpen; document.getElementById('settings-menu').style.display=state.settingsOpen?'flex':'none'; if(state.settingsOpen){state.cursorUnlocked=true;controls.unlock();}else controls.lock(); };
+        window.toggleChat = () => { state.chatOpen=!state.chatOpen; document.getElementById('chat-window').style.display=state.chatOpen?'flex':'none'; if(state.chatOpen){state.cursorUnlocked=true;controls.unlock();setTimeout(()=>document.getElementById('chat-input').focus(),10);}else controls.lock(); };
+        window.toggleConsole = () => { state.consoleOpen=!state.consoleOpen; document.getElementById('console-overlay').style.display=state.consoleOpen?'flex':'none'; if(state.consoleOpen){state.cursorUnlocked=true;controls.unlock();setTimeout(()=>document.getElementById('console-input').focus(),10);}else controls.lock(); };
+        window.toggleF5 = () => { state.f5=!state.f5; if(currentMode !== MODES.SPECTATOR) handGroup.visible=!state.f5; };
+        window.toggleStore = () => { state.storeOpen=!state.storeOpen; document.getElementById('store-menu').style.display=state.storeOpen?'flex':'none'; if(state.storeOpen){state.cursorUnlocked=true;controls.unlock();window.renderStore();}else controls.lock(); };
+        window.switchTab=(t,el)=>{ document.querySelectorAll('.gm-cat-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.gm-page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+t).classList.add('active'); if(t==='values') window.renderValuesPanel(); if(t==='additems') window.renderCreativeLists(); };
+        window.switchSetTab = (t, el) => { document.querySelectorAll('.set-tab-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.set-page').forEach(p=>p.classList.remove('active')); document.getElementById('set-'+t).classList.add('active'); };
+        window.toggleFlyPermission = () => { state.canFly = !state.canFly; document.getElementById('gm-fly').classList.toggle('active'); window.pushNotify(state.canFly?'Fly Enabled!':'Fly Disabled!', state.canFly?'on':'off'); };
+        window.toggleDebug = () => { state.debug = !state.debug; document.getElementById('debug-screen').style.display=state.debug?'block':'none'; document.getElementById('gm-debug-btn').classList.toggle('active'); window.pushNotify(state.debug?'Debug Enabled!':'Debug Disabled!', state.debug?'on':'off'); };
+        
+        window.toggleHack = (hack) => { 
+            state[hack] = !state[hack]; 
+            const el = document.getElementById('hack-' + hack.toLowerCase());
+            if(el) el.classList.toggle('active'); 
+            if(hack === 'noclip') { if(state.noclip) state.flying = true; }
+            const name = hack.charAt(0).toUpperCase() + hack.slice(1);
+            window.pushNotify(state[hack] ? `${name} Enabled!` : `${name} Disabled!`, state[hack]?'on':'off');
+        };
+        window.setTime = (t) => { dayTime = t; };
+        window.filterValues = () => { window.renderValuesPanel(); };
+        
+        window.toggleEffect = (eff) => {
+            state[eff] = !state[eff];
+            let id = "";
+            let niceName = eff;
+            if(eff === 'nightVision') { id = "eff-nv"; niceName = "Night Vision"; }
+            if(eff === 'noFps') { id = "eff-fps"; niceName = "No FPS Limit"; }
+            if(eff === 'noHurt') { id = "eff-nohurt"; niceName = "No Hurt Anim"; }
+            
+            if(id) document.getElementById(id).classList.toggle('on');
+            
+            if(eff === 'noFps') {
+                if(state.noFps) {
+                    renderer.shadowMap.enabled = false;
+                    scene.fog.density = 0;
+                    if(stars) stars.visible = false;
+                } else {
+                    renderer.shadowMap.enabled = state.shadows !== 0;
+                    scene.fog.density = 0.02; 
+                }
+                 Object.values(materials).forEach(m => { if(Array.isArray(m)) m.forEach(sm => sm.needsUpdate = true); else m.needsUpdate = true; });
+            }
+
+            window.pushNotify(state[eff] ? `${niceName} Enabled` : `${niceName} Disabled`, state[eff]?'on':'off');
+        };
+
+        window.triggerHurtAnim = () => {
+             document.body.style.backgroundColor = '#FF5555'; 
+             setTimeout(()=>document.body.style.backgroundColor='#87CEEB', 100);
+             camera.rotation.z = 0.1;
+             setTimeout(()=>camera.rotation.z = 0, 100);
+        };
+
+        const processCommand = (cmdStr) => {
+            if(!cmdStr.startsWith('/')) cmdStr = '/' + cmdStr; // Ensure prefix for console input
+            if(!cmdStr.startsWith('/')) return false;
+            const parts = cmdStr.slice(1).split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1);
+            window.logConsole(cmdStr, 'info');
+            
+            // Forward Admin Commands
+            if(['/ban', '/kick', '/tempban', '/op'].includes(cmd)) {
+                if(state.multiplayer) socket.send(JSON.stringify({ type: 'chat', msg: cmdStr }));
+                else window.logConsole("Commands require multiplayer.", "error");
+                return true;
+            }
+
+            if(cmd === 'help') { window.logConsole("Commands: /gamemode, /time, /give, /clear, /kill, /fly, /noclip, /god, /speed, /op, /ban", 'info'); } 
+            else if(cmd === 'gamemode' || cmd === 'gm') {
+                const m = args[0];
+                if(m==='0'||m==='s') window.setMode(0);
+                else if(m==='1'||m==='c') window.setMode(1);
+                else if(m==='2'||m==='sp') window.setMode(2);
+                else if(m==='3'||m==='a') window.setMode(3);
+                else window.logConsole("Usage: /gamemode [0/1/2/3]", 'error');
+            } else if(cmd === 'time') {
+                if(args[0]==='day') window.setTime(0);
+                else if(args[0]==='noon') window.setTime(1.2);
+                else if(args[0]==='night') window.setTime(3.8);
+                else window.logConsole("Usage: /time [day/noon/night]", 'error');
+            } else if(cmd === 'give') {
+                const id = parseInt(args[0]);
+                const count = parseInt(args[1]) || 1;
+                if(id) { window.addItemToInv(id, count); window.logConsole(`Gave ID ${id} x${count}`, 'success'); }
+                else window.logConsole("Usage: /give [id] [count]", 'error');
+            } else if(cmd === 'clear') { HOTBAR.fill(null); BACKPACK.fill(null); window.renderHotbar(); window.updateHand(); window.logConsole("Inventory Cleared", 'success'); } 
+            else if(cmd === 'kill') { window.takeDamage(100); } 
+            else if(cmd === 'fly') { window.toggleFlyPermission(); } 
+            else if(cmd === 'noclip') { window.toggleHack('noclip'); } 
+            else if(cmd === 'god') { window.toggleHack('god'); } 
+            else if(cmd === 'speed') { const s = parseFloat(args[0]); if(s) { PLAYER.speed = s; PLAYER.runSpeed = s * 1.5; window.logConsole(`Speed set to ${s}`, 'success'); } } 
+            else { window.logConsole("Unknown command.", 'error'); }
+            return true;
+        };
+
+        window.checkInventoryFor = (id, count) => {
+            let found = 0;
+            [...HOTBAR, ...BACKPACK].forEach(s => { if(s && s.id === id) found += s.count; });
+            return found >= count;
+        };
+        
+        window.consumeItems = (id, count) => {
+             let needed = count;
+             for(let i=0; i<HOTBAR.length; i++) {
+                 if(HOTBAR[i] && HOTBAR[i].id === id) {
+                     if(HOTBAR[i].count > needed) { HOTBAR[i].count -= needed; needed = 0; } else { needed -= HOTBAR[i].count; HOTBAR[i] = null; }
+                     if(needed === 0) break;
+                 }
+             }
+             if(needed > 0) {
+                 for(let i=0; i<BACKPACK.length; i++) {
+                     if(BACKPACK[i] && BACKPACK[i].id === id) {
+                         if(BACKPACK[i].count > needed) { BACKPACK[i].count -= needed; needed = 0; } else { needed -= BACKPACK[i].count; BACKPACK[i] = null; }
+                         if(needed === 0) break;
+                     }
+                 }
+             }
+             window.renderHotbar(); window.renderInv(); window.updateHand();
+        };
+
+        window.runCustomScript = () => {
+            const raw = document.getElementById('script-input').value;
+            const lines = raw.split('\n');
+            lines.forEach(line => {
+                line = line.trim();
+                if(line.startsWith('If.HaveItem')) {
+                    try {
+                        const parts = line.split(' then ');
+                        if(parts.length < 2) return;
+                        const condition = parts[0].split('=')[1].trim();
+                        const [itemNameRaw, countStr] = condition.split('.x');
+                        const count = parseInt(countStr);
+                        const targetName = itemNameRaw.toLowerCase();
+                        const block = Object.values(BLOCKS).find(b => b.name.toLowerCase().replace(/\s/g, '') === targetName || b.name.toLowerCase() === targetName);
+                        if(block && count) {
+                            if(window.checkInventoryFor(block.id, count)) {
+                                const actionPart = parts[1];
+                                if(actionPart.startsWith('Send.Tost') || actionPart.startsWith('Send.Toast')) {
+                                    const params = actionPart.split('=')[1].replace('end', '').trim();
+                                    const msgMatch = params.match(/Msg:\s*'([^']*)'/);
+                                    const colorMatch = params.match(/Color:\s*'([^']*)'/);
+                                    if(msgMatch) {
+                                        let color = 'info';
+                                        if(colorMatch) {
+                                            const c = colorMatch[1].toLowerCase();
+                                            if(c === 'yellow') color = 'yellow'; else if(c === 'green') color = 'on'; else if(c === 'red') color = 'off';
+                                        }
+                                        window.pushNotify(msgMatch[1], color);
+                                    }
+                                }
+                            }
+                        }
+                    } catch(e) { console.error("Script Parse Error", e); }
+                }
+            });
+        };
+
+        // --- DAY/NIGHT CYCLE LOGIC ---
+        let dayTime = 0;
+        const skyColorDay = new THREE.Color(0x87CEEB);
+        const skyColorSunset = new THREE.Color(0xFD5E53);
+        const skyColorNight = new THREE.Color(0x000004);
+
+        function updateDayCycle(dt) {
+            if(state.nightVision) {
+                scene.background.setHex(0xAAAAAA);
+                amb.intensity = 1.2;
+                sun.intensity = 0.5;
+                if(!state.noFps) scene.fog.color.setHex(0xAAAAAA);
+                return;
+            }
+
+            dayTime += dt * 0.05; 
+            const sunAngle = dayTime;
+            const height = Math.sin(sunAngle);
+            sun.position.set(Math.cos(sunAngle)*100, Math.sin(sunAngle)*100, 20);
+            let targetColor;
+            if(height > 0.2) targetColor = skyColorDay;
+            else if(height > -0.2) targetColor = skyColorSunset;
+            else targetColor = skyColorNight;
+            
+            scene.background.lerp(targetColor, dt * 2);
+            if(!state.noFps) scene.fog.color.copy(scene.background);
+            
+            sun.intensity = Math.max(0, height);
+            amb.intensity = Math.max(0.1, height * 0.6);
+            if(stars) stars.visible = (height < 0.1 && !state.noFps);
+        }
+        
+        // --- INPUT HANDLING ---
+        document.addEventListener('keydown', (e) => {
+            if(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                if(e.code === 'Enter') {
+                    if(document.activeElement.id === 'chat-input') {
+                        const msg = document.getElementById('chat-input').value;
+                        if(msg) {
+                             if(!processCommand(msg)) {
+                                 if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'chat', msg:state.nickname + ": " + msg}));
+                                 else window.logConsole("You: " + msg, "info");
+                             }
+                        }
+                        document.getElementById('chat-input').value = "";
+                        window.toggleChat();
+                    } else if(document.activeElement.id === 'console-input') {
+                        const val = document.getElementById('console-input').value;
+                        if(val) processCommand(val);
+                        document.getElementById('console-input').value = "";
+                    }
+                }
+                if(e.code === 'Escape') document.activeElement.blur();
+                return;
+            }
+            keys[e.key.toLowerCase()] = true;
+            if(e.code === 'Space') keys[' '] = true;
+            if(e.code === 'ShiftLeft') keys['shift'] = true;
+            
+            if(e.code === 'KeyE') {
+                if(state.invOpen) { document.getElementById('inventory-screen').style.display = 'none'; controls.lock(); state.invOpen = false; }
+                else { document.getElementById('inventory-screen').style.display = 'flex'; controls.unlock(); window.renderInv(); window.renderCreativeLists(); window.renderCraft(); state.invOpen = true; }
+            }
+            if(e.code === 'KeyT') { e.preventDefault(); window.toggleChat(); }
+            if(e.code === 'KeyF') window.toggleF5();
+            if(e.code === 'KeyQ') window.dropHeld();
+            if(e.code === 'KeyU') window.unstuck();
+            if(e.code === 'Tab') { e.preventDefault(); document.getElementById('tab-list').style.display='flex'; }
+            // Console Overlay key
+            if(e.code === 'Slash') { e.preventDefault(); window.toggleConsole(); }
+            // Settings Key (Backtick)
+            if(e.code === 'Backquote') { e.preventDefault(); window.toggleSettings(); }
+
+            if(e.code === 'Minus') { 
+                if(controls.isLocked) controls.unlock(); else controls.lock();
+            }
+            
+            if(parseInt(e.key) >= 1 && parseInt(e.key) <= 9) {
+                selectedSlot = parseInt(e.key) - 1;
+                window.renderHotbar(); window.updateHand();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+            if(e.code === 'Space') keys[' '] = false;
+            if(e.code === 'ShiftLeft') keys['shift'] = false;
+            if(e.code === 'Tab') document.getElementById('tab-list').style.display='none';
+            
+            if(e.code === 'Space') {
+                if(Date.now() - lastSpace < 300 && state.canFly) {
+                    state.flying = !state.flying;
+                    window.pushNotify(state.flying ? "Fly Mode Enabled" : "Fly Mode Disabled", "info");
+                }
+                lastSpace = Date.now();
+            }
+        });
+
+        document.addEventListener('mousedown', (e) => {
+            if(!controls.isLocked) return;
+            
+            // Adventure Mode Check
+            if(currentMode === MODES.ADVENTURE) {
+                window.pushNotify("Cannot interact in Adventure Mode!", "off");
+                return;
+            }
+
+            if(e.button === 0) state.breaking = true;
+            
+            // --- WORLD EDIT LOGIC (FIXED) ---
+            if(state.we.active) {
+                 if(e.button === 0) {
+                     // Left Click: Pos 1
+                     state.we.pos1 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z};
+                     document.getElementById('we-indicator').innerHTML = `WorldEdit Active<br>Pos1: ${state.we.pos1.x},${state.we.pos1.y},${state.we.pos1.z}<br>Pos2: ${state.we.pos2 ? `${state.we.pos2.x},${state.we.pos2.y},${state.we.pos2.z}` : "None"}`;
+                     window.pushNotify("Pos1 Set", "info");
+                     state.breaking = false; // Prevent breaking block
+                     return;
+                 } else if (e.button === 2) {
+                     // Right Click: Pos 2
+                     state.we.pos2 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z};
+                     document.getElementById('we-indicator').innerHTML = `WorldEdit Active<br>Pos1: ${state.we.pos1 ? `${state.we.pos1.x},${state.we.pos1.y},${state.we.pos1.z}` : "None"}<br>Pos2: ${state.we.pos2.x},${state.we.pos2.y},${state.we.pos2.z}`;
+                     window.pushNotify("Pos2 Set", "info");
+                     return;
+                 }
+            }
+
+            if(e.button === 0) {
+                ray.setFromCamera(new THREE.Vector2(0,0), camera);
+                const mHit = ray.intersectObjects(mobs.map(m=>m.mesh));
+                if(mHit.length > 0 && mHit[0].distance < 4) {
+                    const m = mobs.find(x => x.mesh === mHit[0].object.parent);
+                    if(m) m.hit();
+                    return;
+                }
+            }
+
+            if(e.button === 2) {
+                // Placing
+                if(selBox.visible) {
+                    const item = HOTBAR[selectedSlot];
+                    if(!item) return;
+                    const bDef = B_LIST.find(b => b.id === item.id);
+                    if(bDef && bDef.type !== 'item') {
+                        // Place logic
+                        ray.setFromCamera(new THREE.Vector2(0,0), camera);
+                        const hits = ray.intersectObjects(Object.values(instancedMeshes));
+                        if(hits.length > 0) {
+                            const h = hits[0];
+                            const nx = Math.round(h.face.normal.x);
+                            const ny = Math.round(h.face.normal.y);
+                            const nz = Math.round(h.face.normal.z);
+                            const bx = selBox.position.x + nx;
+                            const by = selBox.position.y + ny;
+                            const bz = selBox.position.z + nz;
+                            
+                            // Check player collision
+                            const pPos = camera.position.clone(); pPos.y -= PLAYER.eyeHeight;
+                            if(Math.floor(pPos.x) === bx && Math.floor(pPos.z) === bz && (Math.floor(pPos.y) === by || Math.floor(pPos.y+1) === by)) return;
+                            
+                            setBlock(bx, by, bz, item.id);
+                            if(currentMode === MODES.SURVIVAL) {
+                                item.count--;
+                                if(item.count <= 0) HOTBAR[selectedSlot] = null;
+                                window.renderHotbar(); window.updateHand();
+                            }
+                            if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:item.id}));
+                        }
+                    } else if (bDef && bDef.food) {
+                         // Eat
+                         state.hunger = Math.min(20, state.hunger + bDef.food);
+                         item.count--;
+                         if(item.count <= 0) HOTBAR[selectedSlot] = null;
+                         window.renderHotbar(); window.updateHand(); window.updateHUD();
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('mouseup', () => { state.breaking = false; miningBlock = null; crackMesh.visible = false; });
+        
+        window.addEventListener('resize', () => {
+             camera.aspect = window.innerWidth / window.innerHeight;
+             camera.updateProjectionMatrix();
+             renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let prevTime = performance.now();
+        let bobTimer = 0;
+        let netTimer = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = performance.now();
+            let dt = Math.min((time - prevTime) / 1000, 0.1);
+            prevTime = time;
+
+            if(state.debug) document.getElementById('debug-screen').innerText = `FPS:${Math.round(1/dt)}\nXYZ:${Math.round(camera.position.x)},${Math.round(camera.position.y)},${Math.round(camera.position.z)}`;
+            
+            updateDayCycle(dt);
+
+            if(!state.dead) {
+                // Raycasting Logic - ALWAYS run if controls locked or WE active
+                if (controls.isLocked || state.we.active) {
+                    ray.setFromCamera(new THREE.Vector2(0,0), camera);
+                    const hits = ray.intersectObjects(Object.values(instancedMeshes));
+                    if(hits.length > 0 && hits[0].distance < PLAYER.reach) {
+                        const h = hits[0];
+                        const bx = Math.round(h.point.x - h.face.normal.x*0.1);
+                        const by = Math.round(h.point.y - h.face.normal.y*0.1);
+                        const bz = Math.round(h.point.z - h.face.normal.z*0.1);
+                        selBox.position.set(bx, by, bz); 
+                        
+                        // We always show selBox if WE active or controls locked
+                        selBox.visible = true;
+
+                        // Survival Breaking Logic (Only if NOT WE)
+                        if(state.breaking && (currentMode === MODES.SURVIVAL || currentMode === MODES.CREATIVE) && !state.we.active) { 
+                            if(currentMode === MODES.CREATIVE) {
+                                if(time - lastBreakTime > 150) {
+                                     const id = removeBlock(bx, by, bz);
+                                     if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0}));
+                                     lastBreakTime = time;
+                                }
+                            } else { // Survival
+                                const k = `${bx},${by},${bz}`; const v = voxels.get(k);
+                                if(miningBlock && miningBlock.key === k) {
+                                    const bDef = B_LIST.find(b => b.id === v.id);
+                                    miningBlock.p += dt * 5; 
+                                    crackMesh.position.copy(selBox.position); crackMesh.visible=true; crackMesh.material.opacity = Math.min(0.8, miningBlock.p / bDef.hard);
+                                    arm.rotation.x = (HOTBAR[selectedSlot] ? -Math.PI/12 : -Math.PI/6) + Math.sin(time*0.02)*0.5;
+                                    if(miningBlock.p >= bDef.hard) {
+                                        const id = removeBlock(bx, by, bz);
+                                        if(state.multiplayer && socket && socket.readyState === 1) {
+                                            socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0}));
+                                        }
+                                        dropItem(bx+0.5, by+0.5, bz+0.5, id, 1);
+                                        miningBlock = null; crackMesh.visible=false;
+                                    }
+                                } else { miningBlock = {key:k, p:0}; }
+                            }
+                        } else { miningBlock = null; crackMesh.visible=false; }
+                    } else { selBox.visible = false; miningBlock = null; crackMesh.visible=false; }
+                } else {
+                     selBox.visible = false; miningBlock = null; crackMesh.visible = false;
+                }
+
+                // Check for typing in UI (Chat, Console, Scripts)
+                const isTyping = document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA';
+
+                // MOVEMENT PHYSICS LOOP
+                const steps = 5; const subDt = dt / steps;
+                for(let s=0; s<steps; s++) {
+                    state.inWater = checkLiquid(camera.position);
+                    document.getElementById('water-overlay').style.display = state.inWater ? 'block' : 'none';
+
+                    if(state.flying || state.noclip || currentMode === MODES.SPECTATOR) {
+                        // Apply movement only if NOT typing
+                        let up = 0;
+                        if (!isTyping) {
+                             if (keys[' ']) up = 20;
+                             if (keys['shift']) up = -20;
+                        }
+
+                        vel.y = up;
+                        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+                        const right = new THREE.Vector3().crossVectors(camera.up, fwd);
+                        const move = new THREE.Vector3();
+                        
+                        if (!isTyping) {
+                            if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd);
+                            if(keys['d']) move.add(right); if(keys['a']) move.sub(right);
+                        }
+
+                        if(move.length()>0) move.normalize().multiplyScalar(30);
+                        vel.x = move.x; vel.z = move.z;
+                        if(state.noclip) { // Full 3D flight for spectator
+                            vel.y = move.y;
+                        }
+                        
+                        camera.position.addScaledVector(vel, subDt);
+
+                    } else {
+                        if(state.inWater) { vel.y -= (PLAYER.grav * 0.3) * subDt; vel.y *= 0.9; if(keys[' '] && !isTyping) vel.y = 5; } 
+                        else { vel.y -= PLAYER.grav * subDt; }
+
+                        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
+                        const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+                        const move = new THREE.Vector3();
+                        
+                        if (!isTyping) {
+                            if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd);
+                            if(keys['d']) move.add(right); if(keys['a']) move.sub(right);
+                        }
+                        
+                        let spd = (!isTyping && keys['shift']) ? PLAYER.crouchSpeed : PLAYER.speed;
+                        if(state.inWater) spd *= 0.6;
+
+                        if(move.length()>0) {
+                            move.normalize().multiplyScalar(spd);
+                            bobTimer += subDt * 10;
+                            arm.position.y = (HOTBAR[selectedSlot] ? -0.4 : -0.6) + Math.sin(bobTimer)*0.02;
+                            arm.position.x = 0.4 + Math.cos(bobTimer)*0.01;
+                        } else { arm.position.y = HOTBAR[selectedSlot] ? -0.4 : -0.6; arm.position.x = 0.4; }
+                        
+                        const damp = state.inWater ? 5.0 : 10.0;
+                        vel.x += (move.x - vel.x) * damp * subDt;
+                        vel.z += (move.z - vel.z) * damp * subDt;
+
+                        const pos = camera.position.clone(); pos.y -= PLAYER.eyeHeight;
+                        pos.x += vel.x * subDt;
+                        if(checkCol(pos, 'X')) { pos.x -= vel.x * subDt; vel.x = 0; }
+                        pos.z += vel.z * subDt;
+                        if(checkCol(pos, 'Z')) { pos.z -= vel.z * subDt; vel.z = 0; }
+                        pos.y += vel.y * subDt;
+                        if(checkCol(pos, 'Y')) {
+                            pos.y -= vel.y * subDt;
+                            if(vel.y < 0 && !isTyping && keys[' '] && !state.inWater) vel.y = PLAYER.jumpForce;
+                            else vel.y = 0;
+                        }
+                        camera.position.copy(pos).add(new THREE.Vector3(0, PLAYER.eyeHeight, 0));
+                    }
+                }
+                // Networking: Send Movement
+                if(state.multiplayer && socket && socket.readyState === 1) {
+                    netTimer += dt;
+                    if(netTimer > 0.05) {
+                        socket.send(JSON.stringify({
+                            type: "move",
+                            pos: { x: camera.position.x, y: camera.position.y - PLAYER.eyeHeight, z: camera.position.z },
+                            rot: camera.rotation.y
+                        }));
+                        netTimer = 0;
+                    }
+                }
+            }
+
+            mobs.forEach(m => m.update(dt));
+            for(let i=droppedItems.length-1; i>=0; i--) {
+                const it = droppedItems[i];
+                it.vel.y -= 20 * dt;
+                it.mesh.position.addScaledVector(it.vel, dt);
+                const iy = Math.floor(it.mesh.position.y);
+                if(voxels.has(`${Math.round(it.mesh.position.x)},${iy},${Math.round(it.mesh.position.z)}`)) {
+                    it.mesh.position.y = iy + 0.6; it.vel.y = 0; it.vel.x*=0.9; it.vel.z*=0.9;
+                }
+                it.mesh.rotation.y += dt;
+                if(it.mesh.position.distanceTo(camera.position) < 1.5) {
+                    window.addItemToInv(it.id, it.count); scene.remove(it.mesh); droppedItems.splice(i, 1);
+                }
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Initial items
+        window.addItemToInv(200, 1);
+        window.addItemToInv(5, 16);
+        window.addItemToInv(10, 10);
+        window.renderHotbar(); window.updateHand(); window.updateHUD();
+
+        // Cursor Hint Logic
+        controls.addEventListener('lock', () => {
+            const hint = document.getElementById('cursor-lock-hint');
+            hint.innerText = 'Press [-] to unlock mouse';
+            hint.style.display = 'block';
+            setTimeout(() => { hint.style.display = 'none'; }, 2000);
+        });
+        controls.addEventListener('unlock', () => {
+            const hint = document.getElementById('cursor-lock-hint');
+            hint.innerText = 'Press [-] or CLICK to lock mouse';
+            hint.style.display = 'block';
+        });
+
+    </script>
+</body>
+</html>
