@@ -132,7 +132,7 @@
         .craft-row.disabled { opacity: 0.5; pointer-events: none; background: #888; }
 
         /* WORLD EDIT */
-        #we-indicator { position: absolute; bottom: 100px; right: 20px; font-family: monospace; color: #FF55FF; font-weight: bold; display: none; text-shadow: 2px 2px 0 #000; text-align: right; pointer-events: none; }
+        #we-indicator { position: absolute; bottom: 100px; right: 20px; font-family: monospace; color: #FF55FF; font-weight: bold; display: none; text-shadow: 2px 2px 0 #000; text-align: right; pointer-events: none; white-space: pre; }
         #we-block-select-panel { width: 500px; height: 400px; }
         #we-block-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; overflow-y: auto; padding: 10px; flex: 1;}
         #we-block-select-panel .panel-header { padding: 10px; background: #1c2833; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
@@ -166,7 +166,7 @@
 
         /* STORE STYLES */
         #store-menu { width: 600px; height: 400px; background: #333; }
-        #store-header { display: flex; justify-content: space-between; padding: 10px; background: #222; border-bottom: 2px solid #555; }
+        #store-header { display: flex; justify-content: space-between; padding: 10px; background: #222; border-bottom: 2px solid #555; align-items: center;}
         #store-content { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px; overflow-y: auto; flex:1; }
         .store-item { background: #444; padding: 10px; border: 1px solid #666; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
         .store-item:hover { background: #555; }
@@ -182,6 +182,7 @@
         .set-row { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
         .st-toggle { background: #555; border: 1px solid white; color: white; padding: 5px 10px; cursor: pointer; }
         .st-toggle.on { background: #2E7D32; }
+        .lang-btn.active { background: #2E7D32; }
 
         /* DEBUG */
         #debug-screen { position: absolute; top: 0; left: 0; padding: 10px; color: white; font-family: monospace; font-size: 14px; pointer-events: none; display: none; z-index: 50; text-shadow: 1px 1px 0 #000; }
@@ -222,77 +223,73 @@
     
     <!-- KICK SCREEN -->
     <div id="kick-screen">
-        <div class="kick-title">CONNECTION LOST</div>
+        <div class="kick-title" data-translate="kick_title">CONNECTION LOST</div>
         <div class="kick-msg" id="kick-reason-text">Kicked by server</div>
-        <button class="kick-btn" onclick="window.location.reload()">Back to Title</button>
+        <button class="kick-btn" onclick="window.location.reload()" data-translate="kick_button">Back to Title</button>
     </div>
 
     <!-- TITLE SCREEN -->
     <div id="title-screen">
         <div class="title-logo">MCHYBRID</div>
         <div class="version-tag">v1.6 Ultimate</div>
-    <div class="texture-credit" style="color: #ccc; font-size: 14px; margin-top: 10px; font-family: monospace; text-align: center;">
-        Textures by Mojang
-</div>
-        <input type="text" id="server-ip" class="title-input" placeholder="Server IP (localhost:8765)" value="localhost:8765">
-        <input type="text" id="start-nick" class="title-input" placeholder="Nickname" value="Steve">
-        <button class="title-btn" onclick="window.startMultiplayer()">Server Search (Connect)</button>
-        <button class="title-btn" onclick="window.startSingleplayer()">Singleplayer</button>
-        <div id="server-status">Status: Idle</div>
+        <div class="texture-credit" style="color: #ccc; font-size: 14px; margin-top: 10px; font-family: monospace; text-align: center;" data-translate="texture_credit">Textures by Mojang</div>
+        <input type="text" id="server-ip" class="title-input" data-translate-placeholder="server_ip_placeholder" value="localhost:8765">
+        <input type="text" id="start-nick" class="title-input" data-translate-placeholder="nickname_placeholder" value="Steve">
+        <button class="title-btn" onclick="window.startMultiplayer()" data-translate="connect_button">Server Search (Connect)</button>
+        <button class="title-btn" onclick="window.startSingleplayer()" data-translate="singleplayer_button">Singleplayer</button>
+        <div id="server-status" data-translate="server_status_idle">Status: Idle</div>
     </div>
 
-    <div id="click-catcher" onclick="window.lockControls()">CLICK TO PLAY</div>
-    <div id="death-screen"><h1>YOU DIED!</h1><button class="bm-btn" onclick="window.respawn()">RESPAWN</button></div>
+    <div id="click-catcher" onclick="window.lockControls()" data-translate="click_to_play">CLICK TO PLAY</div>
+    <div id="death-screen"><h1 data-translate="you_died">YOU DIED!</h1><button class="bm-btn" onclick="window.respawn()" data-translate="respawn_button">RESPAWN</button></div>
     
     <!-- TAB LIST OVERLAY -->
     <div id="tab-list">
-        <div class="tab-header">Server Players</div>
-        <div id="tab-content">
-            <!-- Filled by JS -->
-        </div>
+        <div class="tab-header" data-translate="tab_list_header">Server Players</div>
+        <div id="tab-content"></div>
         <div class="tab-footer">MCHybrid Ultimate</div>
     </div>
 
     <!-- CONSOLE OVERLAY -->
     <div id="console-overlay">
         <div id="console-history"></div>
-        <input type="text" id="console-input" placeholder="Command...">
+        <input type="text" id="console-input" data-translate-placeholder="console_placeholder">
     </div>
 
     <div id="top-left-bar">
         <div class="bm-btn" onclick="window.toggleSettings()"><span class="bm-icon">⚙️</span></div>
         <div class="bm-btn" onclick="window.toggleChat()"><span class="bm-icon">💬</span></div>
         <div class="bm-btn" onclick="window.toggleF5()"><span class="bm-icon">🎯</span></div>
-        <div class="bm-btn" onclick="window.unstuck()">UNSTUCK</div>
-        <div class="bm-btn" onclick="window.location.reload()">REGEN</div>
+        <div class="bm-btn" onclick="window.unstuck()" data-translate="unstuck_button">UNSTUCK</div>
+        <div class="bm-btn" onclick="window.location.reload()" data-translate="regen_button">REGEN</div>
     </div>
     
     <!-- NOTIFICATION AREAS -->
-    <div id="crosshair-notify">Press [-] to toggle cursor lock</div>
+    <div id="crosshair-notify"></div>
     <div id="notification-area"></div>
-    <div id="mode-notify">Survival Mode</div>
-    <div id="we-indicator">WorldEdit Active<br>Pos1: None<br>Pos2: None</div>
+    <div id="mode-notify"></div>
+    <div id="we-indicator"></div>
     <div id="cursor-lock-hint"></div>
 
-    <div id="custom-ui-area"><button class="custom-btn" id="ui-btn-store" onclick="window.toggleStore()">STORE</button></div>
+    <div id="custom-ui-area"><button class="custom-btn" id="ui-btn-store" onclick="window.toggleStore()" data-translate="store_button">STORE</button></div>
     <div class="water-overlay" id="water-overlay"></div>
 
     <!-- ITEM QTY MODAL -->
     <div id="item-qty-modal">
-        <h3>Add Item</h3>
+        <h3 data-translate="item_modal_title">Add Item</h3>
         <div id="qty-item-name" style="color:yellow; margin-bottom:10px;">Stone</div>
         <input type="range" id="qty-slider" min="1" max="64" value="1" oninput="document.getElementById('qty-input').value = this.value">
         <input type="number" id="qty-input" min="1" max="64" value="1" oninput="document.getElementById('qty-slider').value = this.value">
         <div class="qty-btns">
-            <button class="qty-btn" style="background:#4CAF50; color:white;" onclick="window.confirmAddItem()">ADD</button>
-            <button class="qty-btn" style="background:#f44336; color:white;" onclick="document.getElementById('item-qty-modal').style.display='none'">CANCEL</button>
+            <button class="qty-btn" style="background:#4CAF50; color:white;" onclick="window.confirmAddItem()" data-translate="add_button">ADD</button>
+            <button class="qty-btn" style="background:#f44336; color:white;" onclick="document.getElementById('item-qty-modal').style.display='none'" data-translate="cancel_button">CANCEL</button>
         </div>
     </div>
 
     <!-- STORE MENU -->
     <div id="store-menu" class="window-panel">
         <div id="store-header">
-            <span>ITEM STORE</span>
+            <span data-translate="store_title">ITEM STORE</span>
             <span id="store-balance" style="color:#FFFF00;">Coins: 100</span>
             <div id="store-close" onclick="window.toggleStore()" style="cursor:pointer; background:red; width:30px; height:30px; display:flex; justify-content:center; align-items:center; border:2px solid white;">X</div>
         </div>
@@ -302,28 +299,41 @@
     <!-- SETTINGS MENU -->
     <div id="settings-menu" class="window-panel">
         <div id="set-sidebar">
-            <div class="set-tab-btn active" onclick="window.switchSetTab('graphics', this)">Graphics</div>
-            <div class="set-tab-btn" onclick="window.switchSetTab('game', this)">Game</div>
-            <div class="set-tab-btn" onclick="window.switchSetTab('controls', this)">Controls</div>
+            <div class="set-tab-btn active" onclick="window.switchSetTab('graphics', this)" data-translate="settings_tab_graphics">Graphics</div>
+            <div class="set-tab-btn" onclick="window.switchSetTab('game', this)" data-translate="settings_tab_game">Game</div>
+            <div class="set-tab-btn" onclick="window.switchSetTab('controls', this)" data-translate="settings_tab_controls">Controls</div>
+            <div class="set-tab-btn" onclick="window.switchSetTab('language', this)" data-translate="settings_tab_language">Language</div>
         </div>
         <div id="set-content">
             <div id="set-close" style="position:absolute; top:5px; right:5px; cursor:pointer; font-weight:bold; background:red; width:30px; height:30px; display:flex; justify-content:center; align-items:center; border:2px solid white;" onclick="window.toggleSettings()">X</div>
             <div id="set-graphics" class="set-page active">
-                <h2 style="border-bottom:2px solid white;">Graphics</h2>
-                <div class="set-row"><span class="set-label">Shadow Quality</span><button class="st-toggle on" id="st-shadows" onclick="window.toggleShadows()">LITE</button></div>
-                <div class="set-row"><span class="set-label">View Distance</span><button class="st-toggle on" id="st-view" onclick="window.toggleView()">FAR</button></div>
-                <div class="set-row"><span class="set-label">FOV</span><input type="range" min="60" max="110" value="70" oninput="window.updateFOV(this.value)"></div>
+                <h2 style="border-bottom:2px solid white;" data-translate="settings_tab_graphics">Graphics</h2>
+                <div class="set-row"><span class="set-label" data-translate="settings_shadow_quality">Shadow Quality</span><button class="st-toggle on" id="st-shadows" onclick="window.toggleShadows()">LITE</button></div>
+                <div class="set-row"><span class="set-label" data-translate="settings_view_distance">View Distance</span><button class="st-toggle on" id="st-view" onclick="window.toggleView()">FAR</button></div>
+                <div class="set-row"><span class="set-label" data-translate="settings_fov">FOV</span><input type="range" min="60" max="110" value="70" oninput="window.updateFOV(this.value)"></div>
             </div>
             <div id="set-game" class="set-page">
-                <h2 style="border-bottom:2px solid white;">Game</h2>
-                <div class="set-row"><span class="set-label">Show Coordinates</span><button class="st-toggle" onclick="window.toggleDebug()">OFF</button></div>
-                <div class="set-row"><span class="set-label">Noclip (Creative)</span><button class="st-toggle" id="st-noclip" onclick="window.toggleHack('noclip')">OFF</button></div>
+                <h2 style="border-bottom:2px solid white;" data-translate="settings_tab_game">Game</h2>
+                <div class="set-row"><span class="set-label" data-translate="settings_show_coords">Show Coordinates</span><button class="st-toggle" onclick="window.toggleDebug()" data-translate="state_off">OFF</button></div>
+                <div class="set-row"><span class="set-label" data-translate="settings_noclip">Noclip (Creative)</span><button class="st-toggle" id="st-noclip" onclick="window.toggleHack('noclip')" data-translate="state_off">OFF</button></div>
             </div>
-            <div id="set-controls" class="set-page"><h2 style="border-bottom:2px solid white;">Controls</h2><p>WASD - Move | SPACE - Jump/Fly/Swim | SHIFT - Crouch | E - Inv</p><p>Keybinds: [T] Chat | [F] 3rd Person | [/] Console | [`] Settings</p></div>
+            <div id="set-controls" class="set-page">
+                <h2 style="border-bottom:2px solid white;" data-translate="settings_tab_controls">Controls</h2>
+                <p data-translate="controls_desc_1">WASD - Move | SPACE - Jump/Fly/Swim | SHIFT - Crouch | E - Inv</p>
+                <p data-translate="controls_desc_2">Keybinds: [T] Chat | [F] 3rd Person | [/] Console | [`] Settings</p>
+            </div>
+            <div id="set-language" class="set-page">
+                <h2 style="border-bottom:2px solid white;" data-translate="settings_language_title">Language</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="gm-act-btn lang-btn active" onclick="window.setLanguage('en')" data-lang="en">English</button>
+                    <button class="gm-act-btn lang-btn" onclick="window.setLanguage('ru')" data-lang="ru">Русский (Russian)</button>
+                    <button class="gm-act-btn lang-btn" onclick="window.setLanguage('pt_br')" data-lang="pt_br">Português (Brasil)</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div id="gm-3d-wrapper" onclick="window.toggleGM()" title="Game Master"><div id="gm-cube"><div class="cube-face face-front"></div><div class="cube-face face-back"></div><div class="cube-face face-right"></div><div class="cube-face face-left"></div><div class="cube-face face-top"></div><div class="cube-face face-bottom"></div></div></div>
+    <div id="gm-3d-wrapper" onclick="window.toggleGM()" data-translate-title="gm_panel_title"><div id="gm-cube"><div class="cube-face face-front"></div><div class="cube-face face-back"></div><div class="cube-face face-right"></div><div class="cube-face face-left"></div><div class="cube-face face-top"></div><div class="cube-face face-bottom"></div></div></div>
     
     <div id="ui-layer">
         <div id="crosshair"></div>
@@ -332,23 +342,26 @@
             <div id="hotbar"></div>
         </div>
         <div id="debug-screen"></div>
-        <div id="chat-window"><div id="chat-history"><div>System: Client Loaded.</div></div><input type="text" id="chat-input" placeholder="..."></div>
+        <div id="chat-window"><div id="chat-history"><div data-translate="system_client_loaded">System: Client Loaded.</div></div><input type="text" id="chat-input" placeholder="..."></div>
     </div>
 
     <div id="inventory-screen" class="window-panel">
         <div id="inv-tabs">
-            <div class="inv-tab-btn active" onclick="window.switchInvTab('backpack', this)">Inventory</div>
-            <div class="inv-tab-btn" onclick="window.switchInvTab('crafting', this)">Crafting</div>
-            <div class="inv-tab-btn" onclick="window.switchInvTab('items', this)">Items</div>
+            <div class="inv-tab-btn active" onclick="window.switchInvTab('backpack', this)" data-translate="inv_tab_inventory">Inventory</div>
+            <div class="inv-tab-btn" onclick="window.switchInvTab('crafting', this)" data-translate="inv_tab_crafting">Crafting</div>
+            <div class="inv-tab-btn" onclick="window.switchInvTab('items', this)" data-translate="inv_tab_items">Items</div>
         </div>
-        <div id="inv-panel-backpack" class="inv-panel active"><div class="storage-label">Backpack</div><div id="backpack-grid" class="storage-grid"></div><div class="storage-label">Hotbar</div><div id="hotbar-grid" class="storage-grid"></div></div>
+        <div id="inv-panel-backpack" class="inv-panel active">
+            <div class="storage-label" data-translate="inv_label_backpack">Backpack</div><div id="backpack-grid" class="storage-grid"></div>
+            <div class="storage-label" data-translate="inv_label_hotbar">Hotbar</div><div id="hotbar-grid" class="storage-grid"></div>
+        </div>
         <div id="inv-panel-crafting" class="inv-panel"><div id="crafting-list"></div></div>
         <div id="inv-panel-items" class="inv-panel"><div id="creative-item-list" class="storage-grid" style="grid-template-columns: repeat(7, 1fr);"></div></div>
     </div>
 
     <div id="we-block-select-panel" class="window-panel">
         <div class="panel-header">
-            <span>Select a Block</span>
+            <span data-translate="we_select_block">Select a Block</span>
             <span class="close-btn" onclick="this.parentElement.parentElement.style.display = 'none';">X</span>
         </div>
         <div id="we-block-grid"></div>
@@ -357,69 +370,81 @@
     <div id="gm-panel" class="window-panel" style="width:100%; height:100%; background:rgba(0,0,0,0.4); border:none; display:none;">
         <div id="gm-container">
             <div id="gm-sidebar">
-                <div class="gm-cat-btn active" onclick="window.switchTab('common', this)">Common</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('worldedit', this)">WorldEdit</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('effects', this)">Effects</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('values', this)">Values</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('player', this)">Player</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('gamemodes', this)">Gamemodes</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('time', this)">Time</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('hacks', this)">Hacks</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('scripts', this)">Scripts</div>
-                <div class="gm-cat-btn" onclick="window.switchTab('additems', this)">Add Items</div>
+                <div class="gm-cat-btn active" onclick="window.switchTab('common', this)" data-translate="gm_cat_common">Common</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('worldedit', this)" data-translate="gm_cat_worldedit">WorldEdit</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('effects', this)" data-translate="gm_cat_effects">Effects</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('values', this)" data-translate="gm_cat_values">Values</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('player', this)" data-translate="gm_cat_player">Player</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('gamemodes', this)" data-translate="gm_cat_gamemodes">Gamemodes</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('time', this)" data-translate="gm_cat_time">Time</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('hacks', this)" data-translate="gm_cat_hacks">Hacks</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('scripts', this)" data-translate="gm_cat_scripts">Scripts</div>
+                <div class="gm-cat-btn" onclick="window.switchTab('additems', this)" data-translate="gm_cat_additems">Add Items</div>
             </div>
             <div id="gm-content-area">
                 <div id="gm-close" onclick="window.toggleGM()">X</div>
-                <div id="page-common" class="gm-page active"><button class="gm-act-btn" id="gm-fly" onclick="window.toggleFlyPermission()">Enable Flying</button><button class="gm-act-btn" id="gm-debug-btn" onclick="window.toggleDebug()">Enable Debug</button></div>
+                <div id="page-common" class="gm-page active">
+                    <button class="gm-act-btn" id="gm-fly" onclick="window.toggleFlyPermission()" data-translate="gm_btn_enable_flying">Enable Flying</button>
+                    <button class="gm-act-btn" id="gm-debug-btn" onclick="window.toggleDebug()" data-translate="gm_btn_enable_debug">Enable Debug</button>
+                </div>
                 
                 <!-- WORLD EDIT TAB -->
                 <div id="page-worldedit" class="gm-page">
-                    <button class="gm-act-btn" id="we-toggle" onclick="window.toggleWorldEdit()">Toggle Wand Mode</button>
-                    <button class="gm-act-btn" onclick="window.weRun('set', 0)">//cut (Set Air)</button>
-                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('set')">//set</button>
-                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('walls')">//walls</button>
-                    <button class="gm-act-btn" onclick="window.weRun('replace', {from:1, to:3})">//replace Grass Stone</button>
+                    <button class="gm-act-btn" id="we-toggle" onclick="window.toggleWorldEdit()" data-translate="we_btn_toggle_wand">Toggle Wand Mode</button>
+                    <button class="gm-act-btn" onclick="window.weRun('set', 0)" data-translate="we_btn_cut">cut (Set Air)</button>
+                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('set')" data-translate="we_btn_set">set</button>
+                    <button class="gm-act-btn" onclick="window.showWeBlockPicker('walls')" data-translate="we_btn_walls">walls</button>
+                    <button class="gm-act-btn" onclick="window.weRun('replace', {from:1, to:3})" data-translate="we_btn_replace">replace Grass Stone</button>
                 </div>
 
                 <div id="page-effects" class="gm-page">
-                    <button class="gm-act-btn" id="eff-nv" onclick="window.toggleEffect('nightVision')">Night Vision</button>
-                    <button class="gm-act-btn" id="eff-fps" onclick="window.toggleEffect('noFps')">No Fps Limit</button>
-                    <button class="gm-act-btn" id="eff-nohurt" onclick="window.toggleEffect('noHurt')">No Hurt Anim</button>
-                    <button class="gm-act-btn" onclick="window.triggerHurtAnim()">Trigger Hurt</button>
+                    <button class="gm-act-btn" id="eff-nv" onclick="window.toggleEffect('nightVision')" data-translate="eff_btn_night_vision">Night Vision</button>
+                    <button class="gm-act-btn" id="eff-fps" onclick="window.toggleEffect('noFps')" data-translate="eff_btn_no_fps_limit">No Fps Limit</button>
+                    <button class="gm-act-btn" id="eff-nohurt" onclick="window.toggleEffect('noHurt')" data-translate="eff_btn_no_hurt_anim">No Hurt Anim</button>
+                    <button class="gm-act-btn" onclick="window.triggerHurtAnim()" data-translate="eff_btn_trigger_hurt">Trigger Hurt</button>
                 </div>
 
-                <div id="page-values" class="gm-page"><input type="text" id="val-search" placeholder="Search values..." onkeyup="window.filterValues()"><div id="val-list"></div></div>
+                <div id="page-values" class="gm-page"><input type="text" id="val-search" data-translate-placeholder="values_search_placeholder" onkeyup="window.filterValues()"><div id="val-list"></div></div>
                 
                 <div id="page-player" class="gm-page">
                     <div style="background:rgba(0,0,0,0.5); padding:15px; border:2px solid #555;">
-                        <input type="text" id="nickname-input" placeholder="// Input Nickname">
+                        <input type="text" id="nickname-input" data-translate-placeholder="nickname_input_placeholder">
                         <div class="nick-row">
-                            <button class="nick-btn" onclick="window.handleNickBtn('enter')">[Enter]</button>
-                            <button class="nick-btn" onclick="window.handleNickBtn('erase')">[Erase]</button>
+                            <button class="nick-btn" onclick="window.handleNickBtn('enter')" data-translate="enter_button">[Enter]</button>
+                            <button class="nick-btn" onclick="window.handleNickBtn('erase')" data-translate="erase_button">[Erase]</button>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
-                        <button class="gm-act-btn" onclick="window.modStat('health', 20)">Heal Full</button>
-                        <button class="gm-act-btn" onclick="window.modStat('hunger', 20)">Feed Full</button>
-                        <button class="gm-act-btn" onclick="window.clickTP()">Click TP</button>
+                        <button class="gm-act-btn" onclick="window.modStat('health', 20)" data-translate="player_btn_heal">Heal Full</button>
+                        <button class="gm-act-btn" onclick="window.modStat('hunger', 20)" data-translate="player_btn_feed">Feed Full</button>
+                        <button class="gm-act-btn" onclick="window.clickTP()" data-translate="player_btn_click_tp">Click TP</button>
                     </div>
                 </div>
 
-                <div id="page-gamemodes" class="gm-page"><button class="gm-act-btn" onclick="window.setMode(0)">Survival</button><button class="gm-act-btn" onclick="window.setMode(1)">Creative</button><button class="gm-act-btn" onclick="window.setMode(2)">Spectator</button><button class="gm-act-btn" onclick="window.setMode(3)">Adventure</button></div>
-                <div id="page-time" class="gm-page"><button class="gm-act-btn" onclick="window.setTime(0)">Morning</button><button class="gm-act-btn" onclick="window.setTime(1.2)">Noon</button><button class="gm-act-btn" onclick="window.setTime(3.8)">Night</button></div>
+                <div id="page-gamemodes" class="gm-page">
+                    <button class="gm-act-btn" onclick="window.setMode(0)" data-translate="gamemode_survival">Survival</button>
+                    <button class="gm-act-btn" onclick="window.setMode(1)" data-translate="gamemode_creative">Creative</button>
+                    <button class="gm-act-btn" onclick="window.setMode(2)" data-translate="gamemode_spectator">Spectator</button>
+                    <button class="gm-act-btn" onclick="window.setMode(3)" data-translate="gamemode_adventure">Adventure</button>
+                </div>
+                <div id="page-time" class="gm-page">
+                    <button class="gm-act-btn" onclick="window.setTime(0)" data-translate="time_morning">Morning</button>
+                    <button class="gm-act-btn" onclick="window.setTime(1.2)" data-translate="time_noon">Noon</button>
+                    <button class="gm-act-btn" onclick="window.setTime(3.8)" data-translate="time_night">Night</button>
+                </div>
                 
                 <div id="page-hacks" class="gm-page">
-                    <button class="gm-act-btn" id="hack-noclip" onclick="window.toggleHack('noclip')">Noclip</button>
-                    <button class="gm-act-btn" id="hack-god" onclick="window.toggleHack('god')">God Mode</button>
-                    <button class="gm-act-btn" id="hack-clicktp" onclick="window.toggleHack('clickTP')">Click TP</button>
-                    <button class="gm-act-btn" id="hack-esp" onclick="window.toggleESP()">ESP</button>
+                    <button class="gm-act-btn" id="hack-noclip" onclick="window.toggleHack('noclip')" data-translate="hack_noclip">Noclip</button>
+                    <button class="gm-act-btn" id="hack-god" onclick="window.toggleHack('god')" data-translate="hack_god_mode">God Mode</button>
+                    <button class="gm-act-btn" id="hack-clicktp" onclick="window.toggleHack('clickTP')" data-translate="player_btn_click_tp">Click TP</button>
+                    <button class="gm-act-btn" id="hack-esp" onclick="window.toggleESP()" data-translate="hack_esp">ESP</button>
                 </div>
 
                 <div id="page-scripts" class="gm-page">
-                    <textarea id="script-input" placeholder="Script Syntax:&#10;If.HaveItem = TNT.x1 then&#10;Send.Tost = Msg: 'Boom',Color: 'Yellow'&#10;end"></textarea>
-                    <button class="gm-act-btn" onclick="window.runCustomScript()" style="width:200px; margin:auto;">RUN SCRIPT</button>
+                    <textarea id="script-input" data-translate-placeholder="script_placeholder"></textarea>
+                    <button class="gm-act-btn" onclick="window.runCustomScript()" style="width:200px; margin:auto;" data-translate="script_run_button">RUN SCRIPT</button>
                 </div>
-                <div id="page-additems" class="gm-page"><!-- Filled by JS --></div>
+                <div id="page-additems" class="gm-page"></div>
             </div>
         </div>
     </div>
@@ -439,37 +464,172 @@
         let selectedSlot = 0;
         let selectedAddItem = 0;
 
-        const CLIENT_VERSION = "1.6"; // UPDATED VERSION
+        const CLIENT_VERSION = "1.6";
+
+        // --- TRANSLATION ENGINE ---
+        const LANGUAGES = {
+            'en': {
+                'kick_title': 'CONNECTION LOST', 'kick_button': 'Back to Title', 'texture_credit': 'Textures by Mojang', 'server_ip_placeholder': 'Server IP (localhost:8765)',
+                'nickname_placeholder': 'Nickname', 'connect_button': 'Server Search (Connect)', 'singleplayer_button': 'Singleplayer', 'server_status_idle': 'Status: Idle',
+                'click_to_play': 'CLICK TO PLAY', 'you_died': 'YOU DIED!', 'respawn_button': 'RESPAWN', 'tab_list_header': 'Server Players', 'console_placeholder': 'Command...',
+                'unstuck_button': 'UNSTUCK', 'regen_button': 'REGEN', 'store_button': 'STORE', 'item_modal_title': 'Add Item', 'add_button': 'ADD', 'cancel_button': 'CANCEL',
+                'store_title': 'ITEM STORE', 'store_coins_prefix': 'Coins: ', 'settings_tab_graphics': 'Graphics', 'settings_tab_game': 'Game', 'settings_tab_controls': 'Controls',
+                'settings_tab_language': 'Language', 'settings_shadow_quality': 'Shadow Quality', 'settings_view_distance': 'View Distance', 'settings_fov': 'FOV', 'state_lite': 'LITE',
+                'state_far': 'FAR', 'state_near': 'NEAR', 'state_off': 'OFF', 'state_on': 'ON', 'settings_show_coords': 'Show Coordinates', 'settings_noclip': 'Noclip (Creative)',
+                'controls_desc_1': 'WASD - Move | SPACE - Jump/Fly/Swim | SHIFT - Crouch | E - Inv', 'controls_desc_2': 'Keybinds: [T] Chat | [F] 3rd Person | [/] Console | [`] Settings',
+                'settings_language_title': 'Language', 'gm_panel_title': 'Game Master', 'system_client_loaded': 'System: Client Loaded.', 'inv_tab_inventory': 'Inventory',
+                'inv_tab_crafting': 'Crafting', 'inv_tab_items': 'Items', 'inv_label_backpack': 'Backpack', 'inv_label_hotbar': 'Hotbar', 'we_select_block': 'Select a Block',
+                'gm_cat_common': 'Common', 'gm_cat_worldedit': 'WorldEdit', 'gm_cat_effects': 'Effects', 'gm_cat_values': 'Values', 'gm_cat_player': 'Player', 'gm_cat_gamemodes': 'Gamemodes',
+                'gm_cat_time': 'Time', 'gm_cat_hacks': 'Hacks', 'gm_cat_scripts': 'Scripts', 'gm_cat_additems': 'Add Items', 'gm_btn_enable_flying': 'Enable Flying',
+                'gm_btn_enable_debug': 'Enable Debug', 'we_btn_toggle_wand': 'Toggle Wand Mode', 'we_btn_cut': '//cut (Set Air)', 'we_btn_set': '//set', 'we_btn_walls': '//walls',
+                'we_btn_replace': '//replace Grass Stone', 'eff_btn_night_vision': 'Night Vision', 'eff_btn_no_fps_limit': 'No Fps Limit', 'eff_btn_no_hurt_anim': 'No Hurt Anim',
+                'eff_btn_trigger_hurt': 'Trigger Hurt', 'values_search_placeholder': 'Search values...', 'nickname_input_placeholder': '// Input Nickname', 'enter_button': '[Enter]', 'erase_button': '[Erase]',
+                'player_btn_heal': 'Heal Full', 'player_btn_feed': 'Feed Full', 'player_btn_click_tp': 'Click TP', 'gamemode_survival': 'Survival', 'gamemode_creative': 'Creative',
+                'gamemode_spectator': 'Spectator', 'gamemode_adventure': 'Adventure', 'time_morning': 'Morning', 'time_noon': 'Noon', 'time_night': 'Night', 'hack_noclip': 'Noclip',
+                'hack_god_mode': 'God Mode', 'hack_esp': 'ESP', 'script_placeholder': "Script Syntax:\nIf.HaveItem = TNT.x1 then\nSend.Tost = Msg: 'script_tost_boom',Color: 'Yellow'\nend",
+                'script_run_button': 'RUN SCRIPT', 'script_tost_boom': 'Boom!', 'notify_inventory_full': 'Inventory Full!', 'notify_gamemode_set': 'Gamemode: {mode}', 'notify_fly_enabled': 'Fly Mode Enabled',
+                'notify_fly_disabled': 'Fly Mode Disabled', 'notify_we_wand_enabled': 'WorldEdit Wand: Enabled', 'notify_we_wand_disabled': 'WorldEdit Wand: Disabled',
+                'notify_pos1_set': 'Pos1 Set', 'notify_pos2_set': 'Pos2 Set', 'notify_we_selection_needed': 'Set Pos1 (Left) and Pos2 (Right) first!', 'notify_we_blocks_changed': 'WorldEdit: Changed {count} blocks',
+                'notify_teleported': 'Teleported!', 'notify_crafted': 'Crafted {count} {name}', 'notify_not_enough_coins': 'Not enough coins!', 'notify_adventure_mode_interact': 'Cannot interact in Adventure Mode!',
+                'console_unknown_command': 'Unknown command.', 'cursor_lock_hint_locked': 'Press [-] to unlock mouse', 'cursor_lock_hint_unlocked': 'Press [-] or CLICK to lock mouse',
+                'we_indicator_text': 'WorldEdit Active\nPos1: {pos1}\nPos2: {pos2}', 'we_pos_none': 'None', 'tab_list_you': '(You)'
+            },
+            'ru': {
+                'kick_title': 'СОЕДИНЕНИЕ ПОТЕРЯНО', 'kick_button': 'На главный экран', 'texture_credit': 'Текстуры от Mojang', 'server_ip_placeholder': 'IP сервера (localhost:8765)',
+                'nickname_placeholder': 'Никнейм', 'connect_button': 'Поиск сервера (Подключиться)', 'singleplayer_button': 'Одиночная игра', 'server_status_idle': 'Статус: Ожидание',
+                'click_to_play': 'НАЖМИТЕ, ЧТОБЫ ИГРАТЬ', 'you_died': 'ВЫ УМЕРЛИ!', 'respawn_button': 'ВОЗРОДИТЬСЯ', 'tab_list_header': 'Игроки на сервере', 'console_placeholder': 'Команда...',
+                'unstuck_button': 'ВЫБРАТЬСЯ', 'regen_button': 'РЕГЕН', 'store_button': 'МАГАЗИН', 'item_modal_title': 'Добавить предмет', 'add_button': 'ДОБАВИТЬ', 'cancel_button': 'ОТМЕНА',
+                'store_title': 'МАГАЗИН ПРЕДМЕТОВ', 'store_coins_prefix': 'Монеты: ', 'settings_tab_graphics': 'Графика', 'settings_tab_game': 'Игра', 'settings_tab_controls': 'Управление',
+                'settings_tab_language': 'Язык', 'settings_shadow_quality': 'Качество теней', 'settings_view_distance': 'Дальность прорисовки', 'settings_fov': 'Угол обзора', 'state_lite': 'ЛЕГКИЕ',
+                'state_far': 'ДАЛЕКО', 'state_near': 'БЛИЗКО', 'state_off': 'ВЫКЛ', 'state_on': 'ВКЛ', 'settings_show_coords': 'Показывать координаты', 'settings_noclip': 'Noclip (Творческий)',
+                'controls_desc_1': 'WASD - Движение | SPACE - Прыжок/Полет | SHIFT - Присесть | E - Инвентарь', 'controls_desc_2': 'Клавиши: [T] Чат | [F] 3-е лицо | [/] Консоль | [`] Настройки',
+                'settings_language_title': 'Язык', 'gm_panel_title': 'Мастер Игры', 'system_client_loaded': 'Система: Клиент загружен.', 'inv_tab_inventory': 'Инвентарь',
+                'inv_tab_crafting': 'Крафт', 'inv_tab_items': 'Предметы', 'inv_label_backpack': 'Рюкзак', 'inv_label_hotbar': 'Хотбар', 'we_select_block': 'Выберите блок',
+                'gm_cat_common': 'Общее', 'gm_cat_worldedit': 'WorldEdit', 'gm_cat_effects': 'Эффекты', 'gm_cat_values': 'Значения', 'gm_cat_player': 'Игрок', 'gm_cat_gamemodes': 'Режимы',
+                'gm_cat_time': 'Время', 'gm_cat_hacks': 'Читы', 'gm_cat_scripts': 'Скрипты', 'gm_cat_additems': 'Выдать предметы', 'gm_btn_enable_flying': 'Разрешить полет',
+                'gm_btn_enable_debug': 'Включить отладку', 'we_btn_toggle_wand': 'Переключить топор', 'we_btn_cut': '//cut (Убрать)', 'we_btn_set': '//set (Заменить)',
+                'we_btn_walls': '//walls (Стены)', 'we_btn_replace': '//replace Трава Камень', 'eff_btn_night_vision': 'Ночное зрение', 'eff_btn_no_fps_limit': 'Без лимита FPS',
+                'eff_btn_no_hurt_anim': 'Без анимации урона', 'eff_btn_trigger_hurt': 'Анимация урона', 'values_search_placeholder': 'Искать значения...', 'nickname_input_placeholder': '// Введите никнейм',
+                'enter_button': '[Ввод]', 'erase_button': '[Стереть]', 'player_btn_heal': 'Вылечить', 'player_btn_feed': 'Накормить', 'player_btn_click_tp': 'Телепорт по клику',
+                'gamemode_survival': 'Выживание', 'gamemode_creative': 'Творческий', 'gamemode_spectator': 'Наблюдатель', 'gamemode_adventure': 'Приключение', 'time_morning': 'Утро',
+                'time_noon': 'Полдень', 'time_night': 'Ночь', 'hack_noclip': 'Noclip', 'hack_god_mode': 'Режим бога', 'hack_esp': 'ESP',
+                'script_placeholder': "Синтаксис:\nIf.HaveItem = TNT.x1 then\nSend.Tost = Msg: 'script_tost_boom',Color: 'Yellow'\nend", 'script_run_button': 'ЗАПУСТИТЬ',
+                'script_tost_boom': 'Бум!', 'notify_inventory_full': 'Инвентарь полон!', 'notify_gamemode_set': 'Режим игры: {mode}', 'notify_fly_enabled': 'Режим полета включен',
+                'notify_fly_disabled': 'Режим полета выключен', 'notify_we_wand_enabled': 'WorldEdit: Топор включен', 'notify_we_wand_disabled': 'WorldEdit: Топор выключен',
+                'notify_pos1_set': 'Позиция 1 установлена', 'notify_pos2_set': 'Позиция 2 установлена', 'notify_we_selection_needed': 'Сначала установите Поз1 (ЛКМ) и Поз2 (ПКМ)!',
+                'notify_we_blocks_changed': 'WorldEdit: Изменено {count} блоков', 'notify_teleported': 'Телепортировано!', 'notify_crafted': 'Создано: {name} x{count}',
+                'notify_not_enough_coins': 'Недостаточно монет!', 'notify_adventure_mode_interact': 'Нельзя взаимодействовать в режиме Приключения!', 'console_unknown_command': 'Неизвестная команда.',
+                'cursor_lock_hint_locked': 'Нажмите [-] чтобы разблокировать мышь', 'cursor_lock_hint_unlocked': 'Нажмите [-] или КЛИКНИТЕ чтобы заблокировать мышь',
+                'we_indicator_text': 'WorldEdit Активен\nПоз1: {pos1}\nПоз2: {pos2}', 'we_pos_none': 'Нет', 'tab_list_you': '(Вы)'
+            },
+            'pt_br': {
+                'kick_title': 'CONEXÃO PERDIDA', 'kick_button': 'Voltar ao Início', 'texture_credit': 'Texturas por Mojang', 'server_ip_placeholder': 'IP do Servidor (localhost:8765)',
+                'nickname_placeholder': 'Apelido', 'connect_button': 'Buscar Servidor (Conectar)', 'singleplayer_button': 'Um Jogador', 'server_status_idle': 'Status: Ocioso',
+                'click_to_play': 'CLIQUE PARA JOGAR', 'you_died': 'VOCÊ MORREU!', 'respawn_button': 'RENASCER', 'tab_list_header': 'Jogadores no Servidor', 'console_placeholder': 'Comando...',
+                'unstuck_button': 'DESPRENDER', 'regen_button': 'REGERAR', 'store_button': 'LOJA', 'item_modal_title': 'Adicionar Item', 'add_button': 'ADICIONAR', 'cancel_button': 'CANCELAR',
+                'store_title': 'LOJA DE ITENS', 'store_coins_prefix': 'Moedas: ', 'settings_tab_graphics': 'Gráficos', 'settings_tab_game': 'Jogo', 'settings_tab_controls': 'Controles',
+                'settings_tab_language': 'Idioma', 'settings_shadow_quality': 'Qualidade da Sombra', 'settings_view_distance': 'Distância de Visão', 'settings_fov': 'Campo de Visão', 'state_lite': 'LEVE',
+                'state_far': 'LONGE', 'state_near': 'PERTO', 'state_off': 'DESL', 'state_on': 'LIG', 'settings_show_coords': 'Mostrar Coordenadas', 'settings_noclip': 'Noclip (Criativo)',
+                'controls_desc_1': 'WASD - Mover | ESPAÇO - Pular/Voar | SHIFT - Agachar | E - Inv', 'controls_desc_2': 'Atalhos: [T] Chat | [F] 3ª Pessoa | [/] Console | [`] Opções',
+                'settings_language_title': 'Idioma', 'gm_panel_title': 'Game Master', 'system_client_loaded': 'Sistema: Cliente Carregado.', 'inv_tab_inventory': 'Inventário',
+                'inv_tab_crafting': 'Criação', 'inv_tab_items': 'Itens', 'inv_label_backpack': 'Mochila', 'inv_label_hotbar': 'Barra Rápida', 'we_select_block': 'Selecione um Bloco',
+                'gm_cat_common': 'Comum', 'gm_cat_worldedit': 'WorldEdit', 'gm_cat_effects': 'Efeitos', 'gm_cat_values': 'Valores', 'gm_cat_player': 'Jogador', 'gm_cat_gamemodes': 'Modos de Jogo',
+                'gm_cat_time': 'Tempo', 'gm_cat_hacks': 'Hacks', 'gm_cat_scripts': 'Scripts', 'gm_cat_additems': 'Adic. Itens', 'gm_btn_enable_flying': 'Permitir Voar',
+                'gm_btn_enable_debug': 'Ativar Depuração', 'we_btn_toggle_wand': 'Alternar Machado', 'we_btn_cut': '//cut (Ar)', 'we_btn_set': '//set (Definir)', 'we_btn_walls': '//walls (Paredes)',
+                'we_btn_replace': '//replace Grama Pedra', 'eff_btn_night_vision': 'Visão Noturna', 'eff_btn_no_fps_limit': 'Sem Limite de FPS', 'eff_btn_no_hurt_anim': 'Sem Animação de Dano',
+                'eff_btn_trigger_hurt': 'Ativar Dano', 'values_search_placeholder': 'Buscar valores...', 'nickname_input_placeholder': '// Insira o apelido', 'enter_button': '[Enter]', 'erase_button': '[Apagar]',
+                'player_btn_heal': 'Curar Tudo', 'player_btn_feed': 'Alimentar Tudo', 'player_btn_click_tp': 'TP por Clique', 'gamemode_survival': 'Sobrevivência', 'gamemode_creative': 'Criativo',
+                'gamemode_spectator': 'Espectador', 'gamemode_adventure': 'Aventura', 'time_morning': 'Manhã', 'time_noon': 'Meio-dia', 'time_night': 'Noite', 'hack_noclip': 'Noclip',
+                'hack_god_mode': 'Modo Deus', 'hack_esp': 'ESP', 'script_placeholder': "Sintaxe:\nIf.HaveItem = TNT.x1 then\nSend.Tost = Msg: 'script_tost_boom',Color: 'Yellow'\nend",
+                'script_run_button': 'EXECUTAR SCRIPT', 'script_tost_boom': 'Boom!', 'notify_inventory_full': 'Inventário cheio!', 'notify_gamemode_set': 'Modo de jogo: {mode}',
+                'notify_fly_enabled': 'Modo de voo ativado', 'notify_fly_disabled': 'Modo de voo desativado', 'notify_we_wand_enabled': 'WorldEdit: Machado ativado',
+                'notify_we_wand_disabled': 'WorldEdit: Machado desativado', 'notify_pos1_set': 'Pos1 definida', 'notify_pos2_set': 'Pos2 definida',
+                'notify_we_selection_needed': 'Defina Pos1 (Clique Esq.) e Pos2 (Clique Dir.) primeiro!', 'notify_we_blocks_changed': 'WorldEdit: {count} blocos alterados',
+                'notify_teleported': 'Teleportado!', 'notify_crafted': 'Criado: {name} x{count}', 'notify_not_enough_coins': 'Moedas insuficientes!',
+                'notify_adventure_mode_interact': 'Não é possível interagir no Modo Aventura!', 'console_unknown_command': 'Comando desconhecido.',
+                'cursor_lock_hint_locked': 'Pressione [-] para destravar o mouse', 'cursor_lock_hint_unlocked': 'Pressione [-] ou CLIQUE para travar o mouse',
+                'we_indicator_text': 'WorldEdit Ativo\nPos1: {pos1}\nPos2: {pos2}', 'we_pos_none': 'Nenhum', 'tab_list_you': '(Você)'
+            }
+        };
+
+        let currentLang = localStorage.getItem('mchybrid_lang') || 'en';
+
+        function translate(key, replacements = {}) {
+            let text = LANGUAGES[currentLang]?.[key] || LANGUAGES['en']?.[key] || key;
+            for (const placeholder in replacements) {
+                text = text.replace(`{${placeholder}}`, replacements[placeholder]);
+            }
+            return text;
+        }
+        
+        function updateUIText() {
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                el.innerText = translate(key);
+            });
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                el.placeholder = translate(key);
+            });
+            document.querySelectorAll('[data-translate-title]').forEach(el => {
+                const key = el.getAttribute('data-translate-title');
+                el.title = translate(key);
+            });
+            
+            // Manual updates for complex elements
+            const stShadows = document.getElementById('st-shadows');
+            if (stShadows) stShadows.innerText = translate('state_lite'); // Default text
+            const stView = document.getElementById('st-view');
+            if (stView) stView.innerText = state.farView ? translate('state_far') : translate('state_near');
+            
+            // Re-render any components with translated text
+            if (state.invOpen) {
+                window.renderCraft();
+                window.renderCreativeLists();
+            }
+        }
+        
+        window.setLanguage = (lang) => {
+            currentLang = lang;
+            localStorage.setItem('mchybrid_lang', lang);
+            updateUIText();
+            document.querySelectorAll('#set-language .lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+        };
 
         const MODES = { SURVIVAL: 0, CREATIVE: 1, SPECTATOR: 2, ADVENTURE: 3 }; let currentMode = MODES.SURVIVAL;
         const PLAYER = { w: 0.25, h: 1.8, eyeHeight: 1.62, speed: 4.3, runSpeed: 7.0, crouchSpeed: 1.5, jumpForce: 10, grav: 28, flySpeed: 15, reach: 5 };
         const TEX = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/';
         const SHADOW_MODES = ['NO SHADOWS', 'LITE SHADOWS', 'SHADER SHADOWS'];
         
-        // --- EXPANDED BLOCK LIST ---
         const BLOCKS = {
-            AIR: {id:0, name:'Air'},
-            GRASS: {id:1, name:'Grass', top:'block/grass_block_top.png', side:'block/grass_block_side.png', bot:'block/dirt.png', tint:0x7CB342, hard:0.6, price:5},
-            DIRT: {id:2, name:'Dirt', tex:'block/dirt.png', hard:0.5, price:2},
-            STONE: {id:3, name:'Stone', tex:'block/stone.png', hard:1.5, price:5},
-            COBBLE: {id:4, name:'Cobblestone', tex:'block/cobblestone.png', hard:2.0, price:3},
-            BEDROCK: {id:7, name:'Bedrock', tex:'block/bedrock.png', hard:999, price:9999},
-            SAND: {id:10, name:'Sand', tex:'block/sand.png', hard:0.6, price:2},
-            GRAVEL: {id:11, name:'Gravel', tex:'block/gravel.png', hard:0.6, price:2},
-            CLAY: {id:12, name:'Clay', tex:'block/clay.png', hard:0.7, price:3},
-            WATER: {id:9, name:'Water', tex:'block/water_still.png', transparent:true, opacity:0.6, liquid:true, price:0, tint:0x3333FF},
-            ICE: {id:79, name:'Ice', tex:'block/ice.png', transparent:true, opacity:0.8, hard:0.5},
-            LOG_OAK: {id:5, name:'Oak Log', side:'block/oak_log.png', top:'block/oak_log_top.png', hard:2.0, price:10},
-            PLANKS_OAK: {id:6, name:'Oak Planks', tex:'block/oak_planks.png', hard:2.0, price:4},
-            LEAVES_OAK: {id:8, name:'Oak Leaves', tex:'block/oak_leaves.png', tint:0x48B518, transparent:true, hard:0.2, price:2},
-            BRICK: {id:32, name:'Bricks', tex:'block/bricks.png', hard:2.0, price:5},
-            GLASS: {id:37, name:'Glass', tex:'block/glass.png', transparent:true, opacity:0.3, hard:0.3, price:3},
-            TNT: {id:52, name:'TNT', side:'block/tnt_side.png', top:'block/tnt_top.png', bot:'block/tnt_bottom.png', hard:0.5, price:20},
-            SWORD_IRON: {id:200, name:'Iron Sword', tex:'item/iron_sword.png', type:'item', dmg:6, price:50},
-            PICK_IRON: {id:202, name:'Iron Pickaxe', tex:'item/iron_pickaxe.png', type:'item', tool:'pick', eff:4, price:50},
-            BEEF: {id:112, name:'Raw Beef', tex:'item/beef.png', type:'item', food:3, price:10},
+            AIR: {id:0, name: {en:'Air', ru:'Воздух', pt_br:'Ar'}},
+            GRASS: {id:1, name:{en:'Grass', ru:'Трава', pt_br:'Grama'}, top:'block/grass_block_top.png', side:'block/grass_block_side.png', bot:'block/dirt.png', tint:0x7CB342, hard:0.6, price:5},
+            DIRT: {id:2, name:{en:'Dirt', ru:'Земля', pt_br:'Terra'}, tex:'block/dirt.png', hard:0.5, price:2},
+            STONE: {id:3, name:{en:'Stone', ru:'Камень', pt_br:'Pedra'}, tex:'block/stone.png', hard:1.5, price:5},
+            COBBLE: {id:4, name:{en:'Cobblestone', ru:'Булыжник', pt_br:'Pedregulho'}, tex:'block/cobblestone.png', hard:2.0, price:3},
+            BEDROCK: {id:7, name:{en:'Bedrock', ru:'Бедрок', pt_br:'Rocha Matriz'}, tex:'block/bedrock.png', hard:999, price:9999},
+            SAND: {id:10, name:{en:'Sand', ru:'Песок', pt_br:'Areia'}, tex:'block/sand.png', hard:0.6, price:2},
+            GRAVEL: {id:11, name:{en:'Gravel', ru:'Гравий', pt_br:'Cascalho'}, tex:'block/gravel.png', hard:0.6, price:2},
+            CLAY: {id:12, name:{en:'Clay', ru:'Глина', pt_br:'Argila'}, tex:'block/clay.png', hard:0.7, price:3},
+            WATER: {id:9, name:{en:'Water', ru:'Вода', pt_br:'Água'}, tex:'block/water_still.png', transparent:true, opacity:0.6, liquid:true, price:0, tint:0x3333FF},
+            ICE: {id:79, name:{en:'Ice', ru:'Лёд', pt_br:'Gelo'}, tex:'block/ice.png', transparent:true, opacity:0.8, hard:0.5},
+            LOG_OAK: {id:5, name:{en:'Oak Log', ru:'Дубовое бревно', pt_br:'Tora de Carvalho'}, side:'block/oak_log.png', top:'block/oak_log_top.png', hard:2.0, price:10},
+            PLANKS_OAK: {id:6, name:{en:'Oak Planks', ru:'Дубовые доски', pt_br:'Tábuas de Carvalho'}, tex:'block/oak_planks.png', hard:2.0, price:4},
+            LEAVES_OAK: {id:8, name:{en:'Oak Leaves', ru:'Дубовые листья', pt_br:'Folhas de Carvalho'}, tex:'block/oak_leaves.png', tint:0x48B518, transparent:true, hard:0.2, price:2},
+            BRICK: {id:32, name:{en:'Bricks', ru:'Кирпичи', pt_br:'Tijolos'}, tex:'block/bricks.png', hard:2.0, price:5},
+            GLASS: {id:37, name:{en:'Glass', ru:'Стекло', pt_br:'Vidro'}, tex:'block/glass.png', transparent:true, opacity:0.3, hard:0.3, price:3},
+            TNT: {id:52, name:{en:'TNT', ru:'ТНТ', pt_br:'TNT'}, side:'block/tnt_side.png', top:'block/tnt_top.png', bot:'block/tnt_bottom.png', hard:0.5, price:20},
+            SWORD_IRON: {id:200, name:{en:'Iron Sword', ru:'Железный меч', pt_br:'Espada de Ferro'}, tex:'item/iron_sword.png', type:'item', dmg:6, price:50},
+            PICK_IRON: {id:202, name:{en:'Iron Pickaxe', ru:'Железная кирка', pt_br:'Picareta de Ferro'}, tex:'item/iron_pickaxe.png', type:'item', tool:'pick', eff:4, price:50},
+            BEEF: {id:112, name:{en:'Raw Beef', ru:'Сырая говядина', pt_br:'Bife Cru'}, tex:'item/beef.png', type:'item', food:3, price:10},
         };
         const B_LIST = Object.values(BLOCKS);
+        
+        function getBlockName(block) {
+            return block.name[currentLang] || block.name.en;
+        }
 
         const RECIPES = [
             { out: 6, count: 4, in: [{id:5, c:1}] }, 
@@ -521,7 +681,7 @@
         
         function createColorTex(color) {
             const cv = document.createElement('canvas'); cv.width=32; cv.height=32;
-            const ctx = cv.getContext('2d'); ctx.fillStyle = color; ctx.fillRect(0,0,32,32);
+            const ctx = cv.getContext('d'); ctx.fillStyle = color; ctx.fillRect(0,0,32,32);
             const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
             return t;
         }
@@ -620,7 +780,6 @@
         const crackMesh = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0, wireframe:true, transparent:true, opacity:0}));
         scene.add(crackMesh);
         
-        // World Edit Visuals
         const weBox1 = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0xFF0000, wireframe:true, transparent:true, opacity:0.8}));
         const weBox2 = new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02), new THREE.MeshBasicMaterial({color:0x0000FF, wireframe:true, transparent:true, opacity:0.8}));
         weBox1.visible = false; weBox2.visible = false;
@@ -633,152 +792,89 @@
         let miningBlock = null;
         let lastBreakTime = 0;
 
-        // --- MOBS ---
         class Mob {
             constructor(x, y, z) {
-                this.pos = new THREE.Vector3(x, y, z);
-                this.vel = new THREE.Vector3();
-                this.type = Math.random() > 0.5 ? 'cow' : 'pig';
-                this.mesh = new THREE.Group();
-                const color = this.type === 'cow' ? 0x333333 : 0xFFC0CB;
-                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.9), new THREE.MeshLambertMaterial({color}));
-                body.position.y = 0.6;
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color}));
-                head.position.set(0, 1.1, 0.6);
-                this.mesh.add(body, head);
-                this.mesh.position.copy(this.pos);
-                scene.add(this.mesh);
-                this.moveTimer = 0; this.hp = 10;
+                this.pos = new THREE.Vector3(x, y, z); this.vel = new THREE.Vector3(); this.type = Math.random() > 0.5 ? 'cow' : 'pig';
+                this.mesh = new THREE.Group(); const color = this.type === 'cow' ? 0x333333 : 0xFFC0CB;
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.9), new THREE.MeshLambertMaterial({color})); body.position.y = 0.6;
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color})); head.position.set(0, 1.1, 0.6);
+                this.mesh.add(body, head); this.mesh.position.copy(this.pos); scene.add(this.mesh); this.moveTimer = 0; this.hp = 10;
             }
             update(dt) {
-                dt = Math.min(dt, 0.1);
-                this.moveTimer -= dt;
+                dt = Math.min(dt, 0.1); this.moveTimer -= dt;
                 if(this.moveTimer <= 0) {
-                    this.moveTimer = 2 + Math.random()*3;
-                    const angle = Math.random() * Math.PI * 2;
-                    this.vel.x = Math.sin(angle) * 1.5; this.vel.z = Math.cos(angle) * 1.5;
-                    this.mesh.rotation.y = angle;
+                    this.moveTimer = 2 + Math.random()*3; const angle = Math.random() * Math.PI * 2;
+                    this.vel.x = Math.sin(angle) * 1.5; this.vel.z = Math.cos(angle) * 1.5; this.mesh.rotation.y = angle;
                 }
-                this.vel.y -= 20 * dt;
-                let nextX = this.pos.x + this.vel.x * dt;
+                this.vel.y -= 20 * dt; let nextX = this.pos.x + this.vel.x * dt;
                 if(!this.checkWall(nextX, this.pos.y, this.pos.z)) this.pos.x = nextX; else this.vel.x *= -1;
                 let nextZ = this.pos.z + this.vel.z * dt;
                 if(!this.checkWall(this.pos.x, this.pos.y, nextZ)) this.pos.z = nextZ; else this.vel.z *= -1;
-                this.pos.y += this.vel.y * dt;
-                const floorY = Math.floor(this.pos.y);
+                this.pos.y += this.vel.y * dt; const floorY = Math.floor(this.pos.y);
                 const v = voxels.get(`${Math.round(this.pos.x)},${floorY},${Math.round(this.pos.z)}`);
                 if(v && v.id !== 0) { if(v.id === BLOCKS.WATER.id) this.vel.y += 10 * dt; else { this.pos.y = floorY + 1; this.vel.y = 0; } }
                 this.mesh.position.copy(this.pos);
             }
             checkWall(x, y, z) {
                 const bx = Math.round(x); const by = Math.floor(y + 0.5); const bz = Math.round(z);
-                const v = voxels.get(`${bx},${by},${bz}`);
-                return (v && v.id !== 0 && v.id !== BLOCKS.WATER.id);
+                const v = voxels.get(`${bx},${by},${bz}`); return (v && v.id !== 0 && v.id !== BLOCKS.WATER.id);
             }
             hit() {
-                this.hp -= 5;
-                this.mesh.children.forEach(c => c.material.color.setHex(0xFF0000));
+                this.hp -= 5; this.mesh.children.forEach(c => c.material.color.setHex(0xFF0000));
                 setTimeout(() => { this.mesh.children.forEach(c => c.material.color.setHex(this.type==='cow'?0x333333:0xFFC0CB)); }, 200);
-                if(this.hp <= 0) {
-                    scene.remove(this.mesh); mobs = mobs.filter(m => m !== this);
-                    dropItem(this.pos.x, this.pos.y, this.pos.z, BLOCKS.BEEF.id, 2);
-                }
+                if(this.hp <= 0) { scene.remove(this.mesh); mobs = mobs.filter(m => m !== this); dropItem(this.pos.x, this.pos.y, this.pos.z, BLOCKS.BEEF.id, 2); }
             }
         }
         function spawnMob(x,y,z) { mobs.push(new Mob(x,y,z)); }
 
-function checkCol(pos, axis) {
+        function checkCol(pos, axis) {
             if(state.noclip || currentMode === MODES.SPECTATOR) return false;
-            const r = PLAYER.w;
-            const h = PLAYER.h;
-            // Use smaller buffer for checking to allow fitting through 1-block holes
+            const r = PLAYER.w; const h = PLAYER.h;
             const minX = Math.floor(pos.x - r + 0.01), maxX = Math.floor(pos.x + r - 0.01);
             const minY = Math.floor(pos.y + 0.01), maxY = Math.floor(pos.y + h - 0.01);
             const minZ = Math.floor(pos.z - r + 0.01), maxZ = Math.floor(pos.z + r - 0.01);
-            
-            for(let x=minX; x<=maxX; x++) {
-                for(let y=minY; y<=maxY; y++) {
-                    for(let z=minZ; z<=maxZ; z++) {
-                        const v = voxels.get(`${x},${y},${z}`);
-                        if(v) {
-                            const b = B_LIST.find(i => i.id === v.id);
-                            if(b && !b.liquid && !b.transparent) {
-                                return true;
-                            }
-                        }
-                    }
-                }
+            for(let x=minX; x<=maxX; x++) for(let y=minY; y<=maxY; y++) for(let z=minZ; z<=maxZ; z++) {
+                const v = voxels.get(`${x},${y},${z}`);
+                if(v) { const b = B_LIST.find(i => i.id === v.id); if(b && !b.liquid && !b.transparent) return true; }
             }
             return false;
         }
 
         function checkLiquid(pos) {
             const v = voxels.get(`${Math.floor(pos.x)},${Math.floor(pos.y)},${Math.floor(pos.z)}`);
-            if(v) {
-                 const b = B_LIST.find(i => i.id === v.id);
-                 return b && b.liquid;
-            }
+            if(v) { const b = B_LIST.find(i => i.id === v.id); return b && b.liquid; }
             return false;
         }
 
         function dropItem(x, y, z, id, count, forceDir = false) {
-            if(!id) return;
-            const b = B_LIST.find(v => v.id === id);
-            let mat;
-            if(b.type === 'item') {
-                 mat = new THREE.MeshBasicMaterial({map: materials[id].map, transparent:true});
-            } else {
-                 mat = materials[id] instanceof Array ? materials[id][0] : materials[id];
-            }
-            const m = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3), mat);
-            m.position.set(x,y,z);
-            
+            if(!id) return; const b = B_LIST.find(v => v.id === id); let mat;
+            if(b.type === 'item') mat = new THREE.MeshBasicMaterial({map: materials[id].map, transparent:true});
+            else mat = materials[id] instanceof Array ? materials[id][0] : materials[id];
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3), mat); m.position.set(x,y,z);
             const it = {mesh:m, vel: new THREE.Vector3((Math.random()-0.5)*5, 5, (Math.random()-0.5)*5), id:id, count:count};
-            if(forceDir) {
-                const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
-                it.vel.copy(fwd).multiplyScalar(8); it.vel.y = 3;
-            }
-            scene.add(m);
-            droppedItems.push(it);
+            if(forceDir) { const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); it.vel.copy(fwd).multiplyScalar(8); it.vel.y = 3; }
+            scene.add(m); droppedItems.push(it);
         }
-
-        // --- EXPORTED FUNCTIONS (unchanged) ---
 
         window.addItemToInv = (id, count=1) => {
             if(!id) return;
-            // Check Hotbar stack
-            for(let i=0; i<HOTBAR.length; i++) {
-                if(HOTBAR[i] && HOTBAR[i].id === id && HOTBAR[i].count < 64) { HOTBAR[i].count += count; window.renderHotbar(); window.updateHand(); return; }
-            }
-            // Check Hotbar empty
-            for(let i=0; i<HOTBAR.length; i++) {
-                if(!HOTBAR[i]) { HOTBAR[i] = {id:id, count:count}; window.renderHotbar(); window.updateHand(); return; }
-            }
-            // Check Backpack stack
-            for(let i=0; i<BACKPACK.length; i++) {
-                if(BACKPACK[i] && BACKPACK[i].id === id && BACKPACK[i].count < 64) { BACKPACK[i].count += count; return; }
-            }
-            // Check Backpack empty
-             for(let i=0; i<BACKPACK.length; i++) {
-                if(!BACKPACK[i]) { BACKPACK[i] = {id:id, count:count}; return; }
-            }
-            window.pushNotify("Inventory Full!", "off");
+            for(let i=0; i<HOTBAR.length; i++) if(HOTBAR[i] && HOTBAR[i].id === id && HOTBAR[i].count < 64) { HOTBAR[i].count += count; window.renderHotbar(); window.updateHand(); return; }
+            for(let i=0; i<HOTBAR.length; i++) if(!HOTBAR[i]) { HOTBAR[i] = {id:id, count:count}; window.renderHotbar(); window.updateHand(); return; }
+            for(let i=0; i<BACKPACK.length; i++) if(BACKPACK[i] && BACKPACK[i].id === id && BACKPACK[i].count < 64) { BACKPACK[i].count += count; return; }
+            for(let i=0; i<BACKPACK.length; i++) if(!BACKPACK[i]) { BACKPACK[i] = {id:id, count:count}; return; }
+            window.pushNotify(translate('notify_inventory_full'), "off");
         };
 
         window.renderHotbar = () => {
-            const div = document.getElementById('hotbar');
-            div.innerHTML = '';
+            const div = document.getElementById('hotbar'); div.innerHTML = '';
             HOTBAR.forEach((item, i) => {
-                const d = document.createElement('div');
-                d.className = 'slot ' + (i === selectedSlot ? 'active' : '');
+                const d = document.createElement('div'); d.className = 'slot ' + (i === selectedSlot ? 'active' : '');
                 if(item) {
                     const b = B_LIST.find(x => x.id === item.id);
                     const img = document.createElement('img');
                     let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
-                    img.src = src;
-                    d.appendChild(img);
-                    const c = document.createElement('span'); c.className='count'; c.innerText=item.count;
-                    d.appendChild(c);
+                    img.src = src; d.appendChild(img);
+                    const c = document.createElement('span'); c.className='count'; c.innerText=item.count; d.appendChild(c);
                 }
                 d.onclick = () => { selectedSlot = i; window.renderHotbar(); window.updateHand(); };
                 div.appendChild(d);
@@ -790,41 +886,26 @@ function checkCol(pos, axis) {
             if(item) {
                 const b = B_LIST.find(x => x.id === item.id);
                 const tex = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
-                new THREE.TextureLoader().load(tex, (t)=>{ 
-                    t.magFilter=THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; 
-                    itemMesh.material.map = t; itemMesh.material.needsUpdate=true; 
-                    itemMesh.visible = true;
-                });
-                arm.rotation.set(-Math.PI/12, 0, 0);
-                arm.position.set(0.4, -0.4, -0.6);
-            } else {
-                itemMesh.visible = false;
-                arm.rotation.set(Math.PI/6, 0, 0);
-                arm.position.set(0.4, -0.6, -0.6);
-            }
+                new THREE.TextureLoader().load(tex, (t)=>{ t.magFilter=THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; itemMesh.material.map = t; itemMesh.material.needsUpdate=true; itemMesh.visible = true; });
+                arm.rotation.set(-Math.PI/12, 0, 0); arm.position.set(0.4, -0.4, -0.6);
+            } else { itemMesh.visible = false; arm.rotation.set(Math.PI/6, 0, 0); arm.position.set(0.4, -0.6, -0.6); }
         };
         
         window.renderInv = () => {
-            const grid = document.getElementById('backpack-grid');
-            grid.innerHTML = '';
+            const grid = document.getElementById('backpack-grid'); grid.innerHTML = '';
             BACKPACK.forEach(item => {
-                 const d = document.createElement('div');
-                 d.className = 'inv-item-3d';
+                 const d = document.createElement('div'); d.className = 'inv-item-3d';
                  if(item) {
-                    const b = B_LIST.find(x => x.id === item.id);
-                    let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                    const b = B_LIST.find(x => x.id === item.id); let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
                     d.innerHTML = `<img src="${src}"><span style="position:absolute;bottom:0;right:0;color:white;font-weight:bold;font-size:10px;">${item.count}</span>`;
                  }
                  grid.appendChild(d);
             });
-            const hbGrid = document.getElementById('hotbar-grid');
-            hbGrid.innerHTML = '';
+            const hbGrid = document.getElementById('hotbar-grid'); hbGrid.innerHTML = '';
             HOTBAR.forEach((item, i) => {
-                 const d = document.createElement('div');
-                 d.className = 'inv-item-3d' + (selectedSlot===i?' selected':'');
+                 const d = document.createElement('div'); d.className = 'inv-item-3d' + (selectedSlot===i?' selected':'');
                  if(item) {
-                    const b = B_LIST.find(x => x.id === item.id);
-                    let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                    const b = B_LIST.find(x => x.id === item.id); let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
                     d.innerHTML = `<img src="${src}"><span style="position:absolute;bottom:0;right:0;color:white;font-weight:bold;font-size:10px;">${item.count}</span>`;
                  }
                  hbGrid.appendChild(d);
@@ -834,36 +915,21 @@ function checkCol(pos, axis) {
         window.renderCreativeLists = () => {
              const div = document.getElementById('creative-item-list');
              const gmDiv = document.getElementById('page-additems');
-             let invHtml = '';
-             let gmHtml = '';
+             let invHtml = ''; let gmHtml = '';
              B_LIST.forEach(b => {
-                 if(b.id === 0) return;
-                 let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
-                 // Inventory Tab: Add 64 directly
-                 const elInv = `<div class="inv-item-3d" onclick="window.addItemToInv(${b.id}, 64)" title="${b.name}">
-                     <img src="${src}">
-                 </div>`;
-                 
-                 // GM Tab: Open Qty Modal
-                 const elGm = `<div class="inv-item-3d" onclick="window.openItemQuantityModal(${b.id})" title="${b.name}">
-                     <img src="${src}"><span style="position:absolute; bottom:0; width:100%; text-align:center; font-size:9px; background:rgba(0,0,0,0.5); color:white;">${b.name}</span>
-                 </div>`;
-                 invHtml += elInv;
-                 gmHtml += elGm;
+                 if(b.id === 0) return; let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                 const elInv = `<div class="inv-item-3d" onclick="window.addItemToInv(${b.id}, 64)" title="${getBlockName(b)}"><img src="${src}"></div>`;
+                 const elGm = `<div class="inv-item-3d" onclick="window.openItemQuantityModal(${b.id})" title="${getBlockName(b)}"><img src="${src}"><span style="position:absolute; bottom:0; width:100%; text-align:center; font-size:9px; background:rgba(0,0,0,0.5); color:white;">${getBlockName(b)}</span></div>`;
+                 invHtml += elInv; gmHtml += elGm;
              });
-             div.innerHTML = invHtml;
-             gmDiv.innerHTML = gmHtml;
+             div.innerHTML = invHtml; gmDiv.innerHTML = gmHtml;
         };
         
-        // Item Modal Logic
         window.openItemQuantityModal = (id) => {
-            selectedAddItem = id;
-            const b = B_LIST.find(x => x.id === id);
-            document.getElementById('qty-item-name').innerText = b.name;
-            document.getElementById('qty-slider').value = 1;
-            document.getElementById('qty-input').value = 1;
-            document.getElementById('gm-panel').style.display = 'none'; // Close GM
-            document.getElementById('item-qty-modal').style.display = 'flex';
+            selectedAddItem = id; const b = B_LIST.find(x => x.id === id);
+            document.getElementById('qty-item-name').innerText = getBlockName(b);
+            document.getElementById('qty-slider').value = 1; document.getElementById('qty-input').value = 1;
+            document.getElementById('gm-panel').style.display = 'none'; document.getElementById('item-qty-modal').style.display = 'flex';
         };
 
         window.confirmAddItem = () => {
@@ -885,28 +951,20 @@ function checkCol(pos, axis) {
             <div class="val-row"><span>Reach</span><input class="val-inp" value="${PLAYER.reach}" onchange="PLAYER.reach=parseFloat(this.value)"></div>
             <div class="val-row"><span>Player Width</span><input class="val-inp" value="${PLAYER.w}" onchange="PLAYER.w=parseFloat(this.value)"></div>
             <div class="val-row"><span>Player Height</span><input class="val-inp" value="${PLAYER.h}" onchange="PLAYER.h=parseFloat(this.value)"></div>
-            `;
-            list.innerHTML = html;
+            `; list.innerHTML = html;
         };
 
         window.renderStore = () => {
-            const c = document.getElementById('store-content');
-            c.innerHTML = '';
-            document.getElementById('store-balance').innerText = "Coins: " + state.coins;
+            const c = document.getElementById('store-content'); c.innerHTML = '';
+            document.getElementById('store-balance').innerText = translate('store_coins_prefix') + state.coins;
             B_LIST.forEach(b => {
                 if(b.price) {
-                     const d = document.createElement('div');
-                     d.className = 'store-item';
+                     const d = document.createElement('div'); d.className = 'store-item';
                      let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
                      d.innerHTML = `<img src="${src}" width="32"><span class="store-price">$${b.price}</span>`;
                      d.onclick = () => {
-                         if(state.coins >= b.price) {
-                             state.coins -= b.price;
-                             window.addItemToInv(b.id, 1);
-                             window.renderStore();
-                         } else {
-                             window.pushNotify("Not enough coins!", 'off');
-                         }
+                         if(state.coins >= b.price) { state.coins -= b.price; window.addItemToInv(b.id, 1); window.renderStore(); }
+                         else { window.pushNotify(translate('notify_not_enough_coins'), 'off'); }
                      };
                      c.appendChild(d);
                 }
@@ -914,50 +972,18 @@ function checkCol(pos, axis) {
         };
 
         window.setMode = (m) => {
-            // Reset to Survival defaults first
-            state.god = false;
-            state.canFly = false;
-            state.flying = false;
-            state.noclip = false;
-            document.getElementById('hud').style.display = 'block';
-            document.getElementById('top-left-bar').style.display = 'flex';
-            document.getElementById('status-bars').style.display = 'flex';
-
-            currentMode = m;
-            let mName = "Survival";
-
+            state.god = false; state.canFly = false; state.flying = false; state.noclip = false;
+            document.getElementById('hud').style.display = 'block'; document.getElementById('top-left-bar').style.display = 'flex';
+            document.getElementById('status-bars').style.display = 'flex'; currentMode = m;
+            let mName = "Survival"; let mKey = "gamemode_survival";
             switch(m) {
-                case MODES.CREATIVE:
-                    mName = "Creative";
-                    state.god = true;
-                    state.canFly = true;
-                    state.flying = true;
-                    document.getElementById('status-bars').style.display = 'none';
-                    break;
-                case MODES.SPECTATOR:
-                    mName = "Spectator";
-                    state.god = true;
-                    state.canFly = true;
-                    state.flying = true;
-                    state.noclip = true;
-                    document.getElementById('hud').style.display = 'none';
-                    document.getElementById('top-left-bar').style.display = 'none';
-                    handGroup.visible = false;
-                    break;
-                case MODES.ADVENTURE:
-                    mName = "Adventure";
-                    break;
+                case MODES.CREATIVE: mName = "Creative"; mKey = "gamemode_creative"; state.god = true; state.canFly = true; state.flying = true; document.getElementById('status-bars').style.display = 'none'; break;
+                case MODES.SPECTATOR: mName = "Spectator"; mKey = "gamemode_spectator"; state.god = true; state.canFly = true; state.flying = true; state.noclip = true; document.getElementById('hud').style.display = 'none'; document.getElementById('top-left-bar').style.display = 'none'; handGroup.visible = false; break;
+                case MODES.ADVENTURE: mName = "Adventure"; mKey = "gamemode_adventure"; break;
             }
-
-            if(m !== MODES.SPECTATOR) {
-                 handGroup.visible = !state.f5;
-            }
-
-            window.pushNotify("Gamemode: " + mName, "info");
-            const notif = document.getElementById('mode-notify');
-            notif.innerText = mName + " Mode";
-            notif.style.display = 'block';
-            setTimeout(() => notif.style.display='none', 2000);
+            if(m !== MODES.SPECTATOR) handGroup.visible = !state.f5;
+            window.pushNotify(translate('notify_gamemode_set', {mode: translate(mKey)}), "info");
+            const notif = document.getElementById('mode-notify'); notif.innerText = translate(mKey); notif.style.display = 'block'; setTimeout(() => notif.style.display='none', 2000);
         };
 
         window.updateHUD = () => {
@@ -969,26 +995,14 @@ function checkCol(pos, axis) {
         
         window.takeDamage = (amt) => {
             if(state.god || currentMode === MODES.CREATIVE || currentMode === MODES.SPECTATOR) return;
-            state.health = Math.max(0, state.health - amt);
-            window.updateHUD();
-            window.triggerHurtAnim();
-            if(state.health <= 0) {
-                state.dead = true;
-                document.exitPointerLock();
-                document.getElementById('death-screen').style.display = 'flex';
-            }
+            state.health = Math.max(0, state.health - amt); window.updateHUD(); window.triggerHurtAnim();
+            if(state.health <= 0) { state.dead = true; document.exitPointerLock(); document.getElementById('death-screen').style.display = 'flex'; }
         };
         
-        window.modStat = (stat, val) => {
-            if(stat === 'health') state.health = val;
-            if(stat === 'hunger') state.hunger = val;
-            window.updateHUD();
-        };
+        window.modStat = (stat, val) => { if(stat === 'health') state.health = val; if(stat === 'hunger') state.hunger = val; window.updateHUD(); };
 
         window.toggleShadows = () => {
-            state.shadows = (state.shadows + 1) % 3;
-            const btn = document.getElementById('st-shadows');
-            btn.innerText = SHADOW_MODES[state.shadows];
+            state.shadows = (state.shadows + 1) % 3; const btn = document.getElementById('st-shadows'); btn.innerText = SHADOW_MODES[state.shadows];
             if(state.shadows === 0) { renderer.shadowMap.enabled = false; sun.castShadow = false; btn.className = "st-toggle"; } 
             else if(state.shadows === 1) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; sun.castShadow = true; btn.className = "st-toggle on"; } 
             else { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; btn.className = "st-toggle on"; }
@@ -996,382 +1010,161 @@ function checkCol(pos, axis) {
         };
 
         window.toggleView = () => {
-            state.farView = !state.farView;
-            camera.far = state.farView ? 1000 : 200;
-            scene.fog.far = state.farView ? 60 : 30;
-            camera.updateProjectionMatrix();
-            document.getElementById('st-view').classList.toggle('on');
-            document.getElementById('st-view').innerText = state.farView ? 'FAR' : 'NEAR';
+            state.farView = !state.farView; camera.far = state.farView ? 1000 : 200; scene.fog.far = state.farView ? 60 : 30; camera.updateProjectionMatrix();
+            document.getElementById('st-view').classList.toggle('on'); document.getElementById('st-view').innerText = state.farView ? translate('state_far') : translate('state_near');
         };
 
         window.updateFOV = (v) => { camera.fov = v; camera.updateProjectionMatrix(); };
         
         window.handleNickBtn = (action) => {
             const inp = document.getElementById('nickname-input');
-            if(action === 'enter') {
-                if(inp.value.trim() !== "") {
-                    state.nickname = inp.value;
-                    window.pushNotify(`Nickname set to: ${state.nickname}`, 'success');
-                }
-            } else if (action === 'erase') {
-                inp.value = "";
-            }
+            if(action === 'enter') { if(inp.value.trim() !== "") { state.nickname = inp.value; window.pushNotify(`Nickname set to: ${state.nickname}`, 'success'); } }
+            else if (action === 'erase') { inp.value = ""; }
         };
-
+        
+        function updateWeIndicator() {
+            const pos1Str = state.we.pos1 ? `${state.we.pos1.x},${state.we.pos1.y},${state.we.pos1.z}` : translate('we_pos_none');
+            const pos2Str = state.we.pos2 ? `${state.we.pos2.x},${state.we.pos2.y},${state.we.pos2.z}` : translate('we_pos_none');
+            document.getElementById('we-indicator').innerText = translate('we_indicator_text', {pos1: pos1Str, pos2: pos2Str});
+        }
+        
         window.toggleWorldEdit = () => {
              state.we.active = !state.we.active;
              document.getElementById('we-toggle').classList.toggle('on');
-             document.getElementById('we-indicator').style.display = state.we.active ? 'block' : 'none';
-             window.pushNotify(state.we.active ? "WorldEdit Wand: Enabled" : "WorldEdit Wand: Disabled", state.we.active ? 'on' : 'off');
+             const weIndicator = document.getElementById('we-indicator');
+             weIndicator.style.display = state.we.active ? 'block' : 'none';
+             if(state.we.active) updateWeIndicator();
+             window.pushNotify(state.we.active ? translate('notify_we_wand_enabled') : translate('notify_we_wand_disabled'), state.we.active ? 'on' : 'off');
         };
 
         window.showWeBlockPicker = (command) => {
-            state.we.currentCommand = command;
-            const grid = document.getElementById('we-block-grid');
-            grid.innerHTML = '';
+            state.we.currentCommand = command; const grid = document.getElementById('we-block-grid'); grid.innerHTML = '';
             B_LIST.forEach(b => {
-                if(b.id === 0) return;
-                 let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
-                 const el = document.createElement('div');
-                 el.className = 'inv-item-3d';
-                 el.title = b.name;
-                 el.onclick = () => window.executeWeCommand(b.id);
-                 el.innerHTML = `<img src="${src}">`;
-                 grid.appendChild(el);
-            });
-            document.getElementById('we-block-select-panel').style.display = 'flex';
+                if(b.id === 0) return; let src = b.type === 'item' ? TEX + b.tex : (b.tex ? TEX + b.tex : TEX + b.side);
+                 const el = document.createElement('div'); el.className = 'inv-item-3d'; el.title = getBlockName(b);
+                 el.onclick = () => window.executeWeCommand(b.id); el.innerHTML = `<img src="${src}">`; grid.appendChild(el);
+            }); document.getElementById('we-block-select-panel').style.display = 'flex';
         };
 
         window.executeWeCommand = (blockId) => {
-            if (state.we.currentCommand) {
-                window.weRun(state.we.currentCommand, blockId);
-            }
-            document.getElementById('we-block-select-panel').style.display = 'none';
-            state.we.currentCommand = null;
+            if (state.we.currentCommand) window.weRun(state.we.currentCommand, blockId);
+            document.getElementById('we-block-select-panel').style.display = 'none'; state.we.currentCommand = null;
         };
 
         window.weRun = (cmd, arg) => {
-            if(!state.we.pos1 || !state.we.pos2) { window.pushNotify("Set Pos1 (Left) and Pos2 (Right) first!", "off"); return; }
+            if(!state.we.pos1 || !state.we.pos2) { window.pushNotify(translate('notify_we_selection_needed'), "off"); return; }
             const x1 = Math.min(state.we.pos1.x, state.we.pos2.x), x2 = Math.max(state.we.pos1.x, state.we.pos2.x);
             const y1 = Math.min(state.we.pos1.y, state.we.pos2.y), y2 = Math.max(state.we.pos1.y, state.we.pos2.y);
             const z1 = Math.min(state.we.pos1.z, state.we.pos2.z), z2 = Math.max(state.we.pos1.z, state.we.pos2.z);
-            
-            let changes = [];
-            let count = 0;
-
-            if(cmd === 'set') {
-                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
-                    setBlock(x,y,z, arg);
-                    changes.push({x:x, y:y, z:z, id:arg});
-                    count++;
-                }
-            } 
-            else if(cmd === 'walls') {
-                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
-                    if(x===x1 || x===x2 || z===z1 || z===z2) {
-                        setBlock(x,y,z, arg);
-                        changes.push({x:x, y:y, z:z, id:arg});
-                        count++;
-                    }
-                }
-            }
-            else if(cmd === 'replace') {
-                for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) {
-                    const v = voxels.get(`${x},${y},${z}`);
-                    if(v && v.id === arg.from) {
-                        setBlock(x,y,z, arg.to);
-                        changes.push({x:x, y:y, z:z, id:arg.to});
-                        count++;
-                    }
-                }
-            }
-
-            window.pushNotify(`WorldEdit: Changed ${count} blocks`, "success");
-            if(state.multiplayer && socket.readyState === 1) {
-                socket.send(JSON.stringify({type: 'bulk_block_update', changes: changes}));
-            }
+            let changes = []; let count = 0;
+            if(cmd === 'set') for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) { setBlock(x,y,z, arg); changes.push({x:x, y:y, z:z, id:arg}); count++; }
+            else if(cmd === 'walls') for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) if(x===x1 || x===x2 || z===z1 || z===z2) { setBlock(x,y,z, arg); changes.push({x:x, y:y, z:z, id:arg}); count++; }
+            else if(cmd === 'replace') for(let x=x1; x<=x2; x++) for(let y=y1; y<=y2; y++) for(let z=z1; z<=z2; z++) { const v = voxels.get(`${x},${y},${z}`); if(v && v.id === arg.from) { setBlock(x,y,z, arg.to); changes.push({x:x, y:y, z:z, id:arg.to}); count++; } }
+            window.pushNotify(translate('notify_we_blocks_changed', {count: count}), "success");
+            if(state.multiplayer && socket.readyState === 1) socket.send(JSON.stringify({type: 'bulk_block_update', changes: changes}));
         };
         
-        window.clickTP = () => { 
-            ray.setFromCamera(new THREE.Vector2(0,0), camera); 
-            const hits = ray.intersectObjects(Object.values(instancedMeshes)); 
-            if(hits.length>0) { 
-                const pt=hits[0].point; 
-                // Move slightly up to avoid stuck in floor
-                camera.position.set(pt.x, pt.y + PLAYER.h + 0.5, pt.z); 
-                vel.set(0,0,0); 
-                window.pushNotify("Teleported!", "success");
-            } 
-        };
+        window.clickTP = () => { ray.setFromCamera(new THREE.Vector2(0,0), camera); const hits = ray.intersectObjects(Object.values(instancedMeshes)); if(hits.length>0) { const pt=hits[0].point; camera.position.set(pt.x, pt.y + PLAYER.h + 0.5, pt.z); vel.set(0,0,0); window.pushNotify(translate('notify_teleported'), "success"); } };
         window.dropHeld = () => { const s=HOTBAR[selectedSlot]; if(s){ dropItem(camera.position.x, camera.position.y, camera.position.z, s.id, 1, true); s.count--; if(s.count<=0) HOTBAR[selectedSlot]=null; window.renderHotbar(); window.updateHand(); } };
 
         window.tryCraft = (idx) => {
-             const r = RECIPES[idx];
-             let canCraft = true;
+             const r = RECIPES[idx]; let canCraft = true;
              r.in.forEach(ing => { if(!window.checkInventoryFor(ing.id, ing.c)) canCraft = false; });
              if(canCraft) {
                  r.in.forEach(ing => window.consumeItems(ing.id, ing.c));
+                 const outB = B_LIST.find(b=>b.id===r.out);
                  window.addItemToInv(r.out, r.count);
-                 window.pushNotify(`Crafted ${r.count} ${B_LIST.find(b=>b.id===r.out).name}`, 'success');
+                 window.pushNotify(translate('notify_crafted', {count: r.count, name: getBlockName(outB)}), 'success');
                  window.renderCraft(); 
              }
         };
         
         window.renderCraft = () => {
-             const list = document.getElementById('crafting-list');
-             list.innerHTML = '';
+             const list = document.getElementById('crafting-list'); list.innerHTML = '';
              RECIPES.forEach((r, idx) => {
-                 const outB = B_LIST.find(b => b.id === r.out);
-                 const row = document.createElement('div');
-                 row.className = 'craft-row';
-                 let canCraft = true;
-                 let costStr = "";
+                 const outB = B_LIST.find(b => b.id === r.out); const row = document.createElement('div'); row.className = 'craft-row';
+                 let canCraft = true; let costStr = "";
                  r.in.forEach(ing => {
-                     const ingB = B_LIST.find(b => b.id === ing.id);
-                     costStr += `${ingB.name} x${ing.c} `;
+                     const ingB = B_LIST.find(b => b.id === ing.id); costStr += `${getBlockName(ingB)} x${ing.c} `;
                      if(!window.checkInventoryFor(ing.id, ing.c)) canCraft = false;
                  });
-                 if(!canCraft) row.classList.add('disabled');
-                 else row.onclick = () => window.tryCraft(idx);
+                 if(!canCraft) row.classList.add('disabled'); else row.onclick = () => window.tryCraft(idx);
                  let src = outB.type === 'item' ? TEX+outB.tex : (outB.tex ? TEX+outB.tex : TEX+outB.side);
-                 row.innerHTML = `<img class="craft-icon" src="${src}"><div class="craft-name">${outB.name} x${r.count}</div><div class="craft-cost">${costStr}</div>`;
+                 row.innerHTML = `<img class="craft-icon" src="${src}"><div class="craft-name">${getBlockName(outB)} x${r.count}</div><div class="craft-cost">${costStr}</div>`;
                  list.appendChild(row);
              });
         };
 
-        // --- NETWORKING FUNCTIONS (MODIFIED) ---
-        
-        // Helper function to determine if the address is likely local or proxied (needs ws instead of wss)
-        function isLocalOrPlayit(ip) {
-            const lowIp = ip.toLowerCase();
-            return lowIp.startsWith('localhost') || 
-                   lowIp.startsWith('127.0.0.1') || 
-                   lowIp.includes('playit.gg') ||
-                   lowIp.includes('gl.at.ply.gg'); // Specific to the issue domain
-        }
+        function isLocalOrPlayit(ip) { const lowIp = ip.toLowerCase(); return lowIp.startsWith('localhost') || lowIp.startsWith('127.0.0.1') || lowIp.includes('playit.gg') || lowIp.includes('gl.at.ply.gg'); }
 
         window.startSingleplayer = () => {
-            document.getElementById('title-screen').style.display = 'none';
-            document.getElementById('ui-layer').style.pointerEvents = 'none';
-            document.getElementById('top-left-bar').style.display = 'flex';
-            document.getElementById('gm-3d-wrapper').style.display = 'block';
-            document.getElementById('custom-ui-area').style.display = 'flex';
-            
-            controls.unlock();
-            const hint = document.getElementById('cursor-lock-hint');
-            hint.innerText = 'Click or Press [-] to lock mouse';
-            hint.style.display = 'block';
-
-            const n = document.getElementById('start-nick').value;
-            if(n) state.nickname = n;
-            window.setMode(MODES.SURVIVAL); // Start in survival
+            document.getElementById('title-screen').style.display = 'none'; document.getElementById('ui-layer').style.pointerEvents = 'none';
+            document.getElementById('top-left-bar').style.display = 'flex'; document.getElementById('gm-3d-wrapper').style.display = 'block';
+            document.getElementById('custom-ui-area').style.display = 'flex'; controls.unlock(); const n = document.getElementById('start-nick').value;
+            if(n) state.nickname = n; window.setMode(MODES.SURVIVAL);
         };
 
         window.startMultiplayer = () => {
-            const ip = document.getElementById('server-ip').value || "localhost:8765";
-            const n = document.getElementById('start-nick').value || "Steve";
-            state.nickname = n;
-            state.multiplayer = true;
-            
-            const status = document.getElementById('server-status');
-            status.style.display = "block";
-            status.innerText = "Status: Initializing connection...";
-            
-            const isLocal = isLocalOrPlayit(ip);
-            
-            // Connection attempt wrapper
+            const ip = document.getElementById('server-ip').value || "localhost:8765"; const n = document.getElementById('start-nick').value || "Steve";
+            state.nickname = n; state.multiplayer = true; const status = document.getElementById('server-status'); status.style.display = "block";
+            status.innerText = "Status: Initializing connection..."; const isLocal = isLocalOrPlayit(ip);
             const attemptConnect = (proto, addr, isFallback = false) => {
-                status.innerText = `Status: Connecting using ${proto}://${addr}...`;
-                
-                // Clear existing socket listeners if reconnecting
-                if (socket) {
-                    socket.onopen = socket.onerror = socket.onclose = null;
-                }
-                
-                try {
-                    socket = new WebSocket(`${proto}://${addr}`);
-                } catch (error) {
-                    console.error("WebSocket creation error:", error);
-                    status.innerText = `Status: Failed to create WebSocket object for ${proto}.`;
-                    return;
-                }
-
-                socket.onopen = () => {
-                    status.innerText = "Status: Connected! Joining...";
-                    socket.send(JSON.stringify({ type: 'init', name: state.nickname, version: CLIENT_VERSION }));
-                    window.startSingleplayer(); 
+                status.innerText = `Status: Connecting using ${proto}://${addr}...`; if (socket) { socket.onopen = socket.onerror = socket.onclose = null; }
+                try { socket = new WebSocket(`${proto}://${addr}`);
+                } catch (error) { console.error("WebSocket creation error:", error); status.innerText = `Status: Failed to create WebSocket object for ${proto}.`; return; }
+                socket.onopen = () => { status.innerText = "Status: Connected! Joining..."; socket.send(JSON.stringify({ type: 'init', name: state.nickname, version: CLIENT_VERSION })); window.startSingleplayer(); };
+                socket.onerror = (e) => { console.error(`WebSocket connection failed with ${proto}:`, e);
+                    if (proto === 'wss' && !isFallback) { status.innerText = "Status: Secure connection failed. Retrying with insecure WS..."; attemptConnect('ws', addr, true); }
+                    else if (proto === 'ws') { status.innerText = `Status: Insecure WS connection failed (Tried ${addr}).\n\nPossible Fix: Your browser may be forcing WSS. Disable HTTPS-Only Mode for this page.`; }
+                    else { status.innerText = `Status: Connection Failed. Server unreachable or protocol blocked. (Tried ${proto})`; }
                 };
-
-                socket.onerror = (e) => { 
-                    console.error(`WebSocket connection failed with ${proto}:`, e);
-                    
-                    if (proto === 'wss' && !isFallback) {
-                        // If WSS failed (and we weren't forced into WS), try WS as a fallback
-                        status.innerText = "Status: Secure connection failed. Retrying with insecure WS...";
-                        attemptConnect('ws', addr, true);
-                    } else if (proto === 'ws') {
-                        // If WS failed immediately (e.g., due to browser security settings)
-                        status.innerText = `Status: Insecure WS connection failed (Tried ${addr}).`
-                            + `\n\nPossible Fix: Your browser (LibreWolf/Firefox) may be forcing WSS. Disable HTTPS-Only Mode for this page or use a server that supports WSS.`;
-                    } else {
-                        // Generic failure
-                        status.innerText = `Status: Connection Failed. Server unreachable or protocol blocked. (Tried ${proto})`;
-                    }
-                };
-
-                socket.onclose = () => { 
-                    if(document.getElementById('title-screen').style.display === 'none' && document.getElementById('kick-screen').style.display === 'none') {
-                        // Check if closure was due to an error before establishing connection
-                        if (socket.readyState !== WebSocket.OPEN) {
-                             status.innerText = "Status: Disconnected unexpectedly.";
-                        } else {
-                             alert("Disconnected from server");
-                             location.reload();
-                        }
-                    }
-                };
-                
-                // Set the onmessage listener for data reception
+                socket.onclose = () => { if(document.getElementById('title-screen').style.display === 'none' && document.getElementById('kick-screen').style.display === 'none') { if (socket.readyState !== WebSocket.OPEN) status.innerText = "Status: Disconnected unexpectedly."; else { alert("Disconnected from server"); location.reload(); } } };
                 socket.onmessage = (event) => {
                     const data = JSON.parse(event.data);
-                    
-                    if (data.type === 'kick') {
-                        document.exitPointerLock();
-                        document.getElementById('ui-layer').style.display = 'none';
-                        document.getElementById('kick-screen').style.display = 'flex';
-                        document.getElementById('kick-reason-text').innerText = data.reason;
-                        socket.close();
-                    }
-                    else if(data.type === 'init') {
-                        myId = data.id;
-                        if(data.world_changes) {
-                            data.world_changes.forEach(c => setBlock(c.x, c.y, c.z, c.id));
-                        }
-                    }
-                    else if(data.type === 'player_update') {
-                        if(data.id === myId) return;
-                        updateRemotePlayer(data.id, data.pos, data.rot, data.name);
-                    }
-                    else if(data.type === 'player_leave') {
-                        if(remotePlayers[data.id]) {
-                            scene.remove(remotePlayers[data.id].mesh);
-                            delete remotePlayers[data.id];
-                            updateTabList();
-                        }
-                    }
-                    else if(data.type === 'block_update') {
-                        setBlock(data.x, data.y, data.z, data.id);
-                    }
-                    else if(data.type === 'bulk_block_update') {
-                        data.changes.forEach(c => setBlock(c.x, c.y, c.z, c.id));
-                    }
-                    else if(data.type === 'chat') {
-                        const hist = document.getElementById('chat-history');
-                        hist.innerHTML += `<div>${data.msg}</div>`;
-                        hist.scrollTop = hist.scrollHeight;
-                    }
+                    if (data.type === 'kick') { document.exitPointerLock(); document.getElementById('ui-layer').style.display = 'none'; document.getElementById('kick-screen').style.display = 'flex'; document.getElementById('kick-reason-text').innerText = data.reason; socket.close(); }
+                    else if(data.type === 'init') { myId = data.id; if(data.world_changes) data.world_changes.forEach(c => setBlock(c.x, c.y, c.z, c.id)); }
+                    else if(data.type === 'player_update') { if(data.id === myId) return; updateRemotePlayer(data.id, data.pos, data.rot, data.name); }
+                    else if(data.type === 'player_leave') { if(remotePlayers[data.id]) { scene.remove(remotePlayers[data.id].mesh); delete remotePlayers[data.id]; updateTabList(); } }
+                    else if(data.type === 'block_update') setBlock(data.x, data.y, data.z, data.id);
+                    else if(data.type === 'bulk_block_update') data.changes.forEach(c => setBlock(c.x, c.y, c.z, c.id));
+                    else if(data.type === 'chat') { const hist = document.getElementById('chat-history'); hist.innerHTML += `<div>${data.msg}</div>`; hist.scrollTop = hist.scrollHeight; }
                 };
-            };
-            
-            // Start the connection process
-            if (isLocal) {
-                // If known insecure address (playit.gg, localhost), try WS first.
-                attemptConnect('ws', ip); 
-            } else {
-                // Otherwise, try WSS first, with WS as a fallback if WSS fails.
-                attemptConnect('wss', ip);
-            }
+            }; if (isLocal) attemptConnect('ws', ip); else attemptConnect('wss', ip);
         };
 
         function updateRemotePlayer(id, pos, rot, name) {
             if(!remotePlayers[id]) {
-                const group = new THREE.Group();
-                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.4), new THREE.MeshLambertMaterial({color:0x0000FF})); 
-                body.position.y = 0.9; 
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color:0xFFCCAA})); 
-                head.position.y = 1.9;
-                
-                // Nametag
-                const cv = document.createElement('canvas');
-                const ctx = cv.getContext('2d');
-                cv.width = 512; cv.height = 128;
-                ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(0, 0, 512, 128);
-                ctx.fillStyle = "white"; ctx.font = "bold 60px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
-                ctx.fillText(name, 256, 64);
-                const tex = new THREE.CanvasTexture(cv);
-                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true}));
-                sprite.position.y = 2.6; sprite.scale.set(4, 1, 1);
-                
-                if(state.esp) {
-                    body.material.depthTest = false; body.renderOrder = 999; body.material.emissive = new THREE.Color(0xFF0000);
-                    head.material.depthTest = false; head.renderOrder = 999;
-                    sprite.material.depthTest = false; sprite.renderOrder = 1000;
-                }
-
-                group.add(body, head, sprite);
-                scene.add(group);
-                remotePlayers[id] = { mesh: group, name: name };
-                updateTabList();
+                const group = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.4), new THREE.MeshLambertMaterial({color:0x0000FF})); body.position.y = 0.9; 
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshLambertMaterial({color:0xFFCCAA})); head.position.y = 1.9;
+                const cv = document.createElement('canvas'); const ctx = cv.getContext('2d'); cv.width = 512; cv.height = 128;
+                ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(0, 0, 512, 128); ctx.fillStyle = "white"; ctx.font = "bold 60px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+                ctx.fillText(name, 256, 64); const tex = new THREE.CanvasTexture(cv);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true})); sprite.position.y = 2.6; sprite.scale.set(4, 1, 1);
+                if(state.esp) { body.material.depthTest = false; body.renderOrder = 999; body.material.emissive = new THREE.Color(0xFF0000); head.material.depthTest = false; head.renderOrder = 999; sprite.material.depthTest = false; sprite.renderOrder = 1000; }
+                group.add(body, head, sprite); scene.add(group); remotePlayers[id] = { mesh: group, name: name }; updateTabList();
             }
-            const p = remotePlayers[id].mesh;
-            p.position.set(pos.x, pos.y, pos.z);
-            p.rotation.y = rot;
+            const p = remotePlayers[id].mesh; p.position.set(pos.x, pos.y, pos.z); p.rotation.y = rot;
         }
 
         function updateTabList() {
             const list = document.getElementById('tab-content');
-            let html = `<div class="tab-row"><span><img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/item/diamond_sword.png"><span class="tab-name" style="color:#55FF55;">${state.nickname} (You)</span></span><span class="tab-ping">0ms</span></div>`;
+            let html = `<div class="tab-row"><span><img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/item/diamond_sword.png"><span class="tab-name" style="color:#55FF55;">${state.nickname} ${translate('tab_list_you')}</span></span><span class="tab-ping">0ms</span></div>`;
             for(let id in remotePlayers) html += `<div class="tab-row"><span><img src="https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.19/assets/minecraft/textures/item/diamond_sword.png"><span class="tab-name">${remotePlayers[id].name}</span></span><span class="tab-ping">0ms</span></div>`;
             list.innerHTML = html;
         }
 
         window.toggleESP = () => {
-            state.esp = !state.esp;
-            document.getElementById('hack-esp').classList.toggle('on');
-            window.pushNotify(state.esp ? "ESP Enabled!" : "ESP Disabled!", state.esp ? "on" : "off");
-            for(let id in remotePlayers) {
-                const group = remotePlayers[id].mesh;
-                group.traverse((obj) => {
-                    if(obj.isMesh || obj.isSprite) {
-                        if(obj.material) {
-                            obj.material.depthTest = !state.esp;
-                            obj.material.depthWrite = !state.esp;
-                            obj.renderOrder = state.esp ? 999 : 0;
-                            if(obj.isMesh) obj.material.emissive = state.esp ? new THREE.Color(0xFF0000) : new THREE.Color(0x000000);
-                        }
-                    }
-                });
-            }
+            state.esp = !state.esp; document.getElementById('hack-esp').classList.toggle('on'); window.pushNotify(state.esp ? "ESP Enabled!" : "ESP Disabled!", state.esp ? "on" : "off");
+            for(let id in remotePlayers) { const group = remotePlayers[id].mesh; group.traverse((obj) => { if(obj.isMesh || obj.isSprite) { if(obj.material) { obj.material.depthTest = !state.esp; obj.material.depthWrite = !state.esp; obj.renderOrder = state.esp ? 999 : 0; if(obj.isMesh) obj.material.emissive = state.esp ? new THREE.Color(0xFF0000) : new THREE.Color(0x000000); } } }); }
         };
 
         window.pushNotify = (msg, type) => {
-            const area = document.getElementById('notification-area');
-            const div = document.createElement('div');
-            div.className = `notify-toast ${type}`;
-            div.innerHTML = `
-                <div class="notify-content">${msg}</div>
-                <div class="notify-close" onclick="this.parentElement.remove()">X</div>
-                <div class="notify-progress"></div>
-            `;
-            area.appendChild(div);
-            // Auto remove after animation (3.3s to be safe)
-            setTimeout(() => { 
-                if(div.parentElement) {
-                    div.style.animation = "fadeOut 0.5s forwards"; 
-                    setTimeout(() => div.remove(), 500); 
-                }
-            }, 3000);
+            const area = document.getElementById('notification-area'); const div = document.createElement('div'); div.className = `notify-toast ${type}`;
+            div.innerHTML = `<div class="notify-content">${msg}</div><div class="notify-close" onclick="this.parentElement.remove()">X</div><div class="notify-progress"></div>`;
+            area.appendChild(div); setTimeout(() => { if(div.parentElement) { div.style.animation = "fadeOut 0.5s forwards"; setTimeout(() => div.remove(), 500); } }, 3000);
         };
 
-        window.logConsole = (msg, type="info") => {
-            const hist = document.getElementById('console-history');
-            const div = document.createElement('div');
-            div.className = `console-msg ${type}`;
-            div.innerText = msg;
-            hist.appendChild(div);
-            hist.scrollTop = hist.scrollHeight;
-        };
-
+        window.logConsole = (msg, type="info") => { const hist = document.getElementById('console-history'); const div = document.createElement('div'); div.className = `console-msg ${type}`; div.innerText = msg; hist.appendChild(div); hist.scrollTop = hist.scrollHeight; };
         window.lockControls = () => { controls.lock(); state.lastValidPos.copy(camera.position); };
         window.unstuck = () => { camera.position.y += 2; vel.set(0,0,0); };
         window.respawn = () => { state.dead=false; state.health=20; camera.position.set(0,30,0); document.getElementById('death-screen').style.display='none'; controls.lock(); window.updateHUD(); state.lastValidPos.copy(camera.position); };
@@ -1388,146 +1181,62 @@ function checkCol(pos, axis) {
         window.toggleFlyPermission = () => { state.canFly = !state.canFly; document.getElementById('gm-fly').classList.toggle('active'); window.pushNotify(state.canFly?'Fly Enabled!':'Fly Disabled!', state.canFly?'on':'off'); };
         window.toggleDebug = () => { state.debug = !state.debug; document.getElementById('debug-screen').style.display=state.debug?'block':'none'; document.getElementById('gm-debug-btn').classList.toggle('active'); window.pushNotify(state.debug?'Debug Enabled!':'Debug Disabled!', state.debug?'on':'off'); };
         
-        window.toggleHack = (hack) => { 
-            state[hack] = !state[hack]; 
-            const el = document.getElementById('hack-' + hack.toLowerCase());
-            if(el) el.classList.toggle('active'); 
-            if(hack === 'noclip') { if(state.noclip) state.flying = true; }
-            const name = hack.charAt(0).toUpperCase() + hack.slice(1);
-            window.pushNotify(state[hack] ? `${name} Enabled!` : `${name} Disabled!`, state[hack]?'on':'off');
-        };
+        window.toggleHack = (hack) => { state[hack] = !state[hack]; const el = document.getElementById('hack-' + hack.toLowerCase()); if(el) el.classList.toggle('active'); if(hack === 'noclip') { if(state.noclip) state.flying = true; } const name = hack.charAt(0).toUpperCase() + hack.slice(1); window.pushNotify(state[hack] ? `${name} Enabled!` : `${name} Disabled!`, state[hack]?'on':'off'); };
         window.setTime = (t) => { dayTime = t; };
         window.filterValues = () => { window.renderValuesPanel(); };
         
         window.toggleEffect = (eff) => {
-            state[eff] = !state[eff];
-            let id = "";
-            let niceName = eff;
-            if(eff === 'nightVision') { id = "eff-nv"; niceName = "Night Vision"; }
-            if(eff === 'noFps') { id = "eff-fps"; niceName = "No FPS Limit"; }
-            if(eff === 'noHurt') { id = "eff-nohurt"; niceName = "No Hurt Anim"; }
-            
+            state[eff] = !state[eff]; let id = ""; let niceName = eff;
+            if(eff === 'nightVision') { id = "eff-nv"; niceName = "Night Vision"; } if(eff === 'noFps') { id = "eff-fps"; niceName = "No FPS Limit"; } if(eff === 'noHurt') { id = "eff-nohurt"; niceName = "No Hurt Anim"; }
             if(id) document.getElementById(id).classList.toggle('on');
-            
-            if(eff === 'noFps') {
-                if(state.noFps) {
-                    renderer.shadowMap.enabled = false;
-                    scene.fog.density = 0;
-                    if(stars) stars.visible = false;
-                } else {
-                    renderer.shadowMap.enabled = state.shadows !== 0;
-                    scene.fog.density = 0.02; 
-                }
-                 Object.values(materials).forEach(m => { if(Array.isArray(m)) m.forEach(sm => sm.needsUpdate = true); else m.needsUpdate = true; });
-            }
-
+            if(eff === 'noFps') { if(state.noFps) { renderer.shadowMap.enabled = false; scene.fog.density = 0; if(stars) stars.visible = false; } else { renderer.shadowMap.enabled = state.shadows !== 0; scene.fog.density = 0.02; } Object.values(materials).forEach(m => { if(Array.isArray(m)) m.forEach(sm => sm.needsUpdate = true); else m.needsUpdate = true; }); }
             window.pushNotify(state[eff] ? `${niceName} Enabled` : `${niceName} Disabled`, state[eff]?'on':'off');
         };
 
-        window.triggerHurtAnim = () => {
-             document.body.style.backgroundColor = '#FF5555'; 
-             setTimeout(()=>document.body.style.backgroundColor='#87CEEB', 100);
-             camera.rotation.z = 0.1;
-             setTimeout(()=>camera.rotation.z = 0, 100);
-        };
+        window.triggerHurtAnim = () => { document.body.style.backgroundColor = '#FF5555'; setTimeout(()=>document.body.style.backgroundColor='#87CEEB', 100); camera.rotation.z = 0.1; setTimeout(()=>camera.rotation.z = 0, 100); };
 
         const processCommand = (cmdStr) => {
-            if(!cmdStr.startsWith('/')) cmdStr = '/' + cmdStr; // Ensure prefix for console input
-            if(!cmdStr.startsWith('/')) return false;
-            const parts = cmdStr.slice(1).split(' ');
-            const cmd = parts[0].toLowerCase();
-            const args = parts.slice(1);
-            window.logConsole(cmdStr, 'info');
-            
-            // Forward Admin Commands
-            if(['/ban', '/kick', '/tempban', '/op'].includes(cmd)) {
-                if(state.multiplayer) socket.send(JSON.stringify({ type: 'chat', msg: cmdStr }));
-                else window.logConsole("Commands require multiplayer.", "error");
-                return true;
-            }
-
-            if(cmd === 'help') { window.logConsole("Commands: /gamemode, /time, /give, /clear, /kill, /fly, /noclip, /god, /speed, /op, /ban", 'info'); } 
-            else if(cmd === 'gamemode' || cmd === 'gm') {
-                const m = args[0];
-                if(m==='0'||m==='s') window.setMode(0);
-                else if(m==='1'||m==='c') window.setMode(1);
-                else if(m==='2'||m==='sp') window.setMode(2);
-                else if(m==='3'||m==='a') window.setMode(3);
-                else window.logConsole("Usage: /gamemode [0/1/2/3]", 'error');
-            } else if(cmd === 'time') {
-                if(args[0]==='day') window.setTime(0);
-                else if(args[0]==='noon') window.setTime(1.2);
-                else if(args[0]==='night') window.setTime(3.8);
-                else window.logConsole("Usage: /time [day/noon/night]", 'error');
-            } else if(cmd === 'give') {
-                const id = parseInt(args[0]);
-                const count = parseInt(args[1]) || 1;
-                if(id) { window.addItemToInv(id, count); window.logConsole(`Gave ID ${id} x${count}`, 'success'); }
-                else window.logConsole("Usage: /give [id] [count]", 'error');
-            } else if(cmd === 'clear') { HOTBAR.fill(null); BACKPACK.fill(null); window.renderHotbar(); window.updateHand(); window.logConsole("Inventory Cleared", 'success'); } 
-            else if(cmd === 'kill') { window.takeDamage(100); } 
-            else if(cmd === 'fly') { window.toggleFlyPermission(); } 
-            else if(cmd === 'noclip') { window.toggleHack('noclip'); } 
-            else if(cmd === 'god') { window.toggleHack('god'); } 
-            else if(cmd === 'speed') { const s = parseFloat(args[0]); if(s) { PLAYER.speed = s; PLAYER.runSpeed = s * 1.5; window.logConsole(`Speed set to ${s}`, 'success'); } } 
-            else { window.logConsole("Unknown command.", 'error'); }
+            if(!cmdStr.startsWith('/')) cmdStr = '/' + cmdStr; if(!cmdStr.startsWith('/')) return false;
+            const parts = cmdStr.slice(1).split(' '); const cmd = parts[0].toLowerCase(); const args = parts.slice(1); window.logConsole(cmdStr, 'info');
+            if(['/ban', '/kick', '/tempban', '/op'].includes(cmd)) { if(state.multiplayer) socket.send(JSON.stringify({ type: 'chat', msg: cmdStr })); else window.logConsole("Commands require multiplayer.", "error"); return true; }
+            if(cmd === 'help') window.logConsole("Commands: /gamemode, /time, /give, /clear, /kill, /fly, /noclip, /god, /speed, /op, /ban", 'info');
+            else if(cmd === 'gamemode' || cmd === 'gm') { const m = args[0]; if(m==='0'||m==='s') window.setMode(0); else if(m==='1'||m==='c') window.setMode(1); else if(m==='2'||m==='sp') window.setMode(2); else if(m==='3'||m==='a') window.setMode(3); else window.logConsole("Usage: /gamemode [0/1/2/3]", 'error'); }
+            else if(cmd === 'time') { if(args[0]==='day') window.setTime(0); else if(args[0]==='noon') window.setTime(1.2); else if(args[0]==='night') window.setTime(3.8); else window.logConsole("Usage: /time [day/noon/night]", 'error'); }
+            else if(cmd === 'give') { const id = parseInt(args[0]); const count = parseInt(args[1]) || 1; if(id) { window.addItemToInv(id, count); window.logConsole(`Gave ID ${id} x${count}`, 'success'); } else window.logConsole("Usage: /give [id] [count]", 'error'); }
+            else if(cmd === 'clear') { HOTBAR.fill(null); BACKPACK.fill(null); window.renderHotbar(); window.updateHand(); window.logConsole("Inventory Cleared", 'success'); } 
+            else if(cmd === 'kill') window.takeDamage(100); else if(cmd === 'fly') window.toggleFlyPermission(); else if(cmd === 'noclip') window.toggleHack('noclip');
+            else if(cmd === 'god') window.toggleHack('god'); else if(cmd === 'speed') { const s = parseFloat(args[0]); if(s) { PLAYER.speed = s; PLAYER.runSpeed = s * 1.5; window.logConsole(`Speed set to ${s}`, 'success'); } } 
+            else window.logConsole(translate('console_unknown_command'), 'error');
             return true;
         };
 
-        window.checkInventoryFor = (id, count) => {
-            let found = 0;
-            [...HOTBAR, ...BACKPACK].forEach(s => { if(s && s.id === id) found += s.count; });
-            return found >= count;
-        };
-        
+        window.checkInventoryFor = (id, count) => { let found = 0; [...HOTBAR, ...BACKPACK].forEach(s => { if(s && s.id === id) found += s.count; }); return found >= count; };
         window.consumeItems = (id, count) => {
              let needed = count;
-             for(let i=0; i<HOTBAR.length; i++) {
-                 if(HOTBAR[i] && HOTBAR[i].id === id) {
-                     if(HOTBAR[i].count > needed) { HOTBAR[i].count -= needed; needed = 0; } else { needed -= HOTBAR[i].count; HOTBAR[i] = null; }
-                     if(needed === 0) break;
-                 }
-             }
-             if(needed > 0) {
-                 for(let i=0; i<BACKPACK.length; i++) {
-                     if(BACKPACK[i] && BACKPACK[i].id === id) {
-                         if(BACKPACK[i].count > needed) { BACKPACK[i].count -= needed; needed = 0; } else { needed -= BACKPACK[i].count; BACKPACK[i] = null; }
-                         if(needed === 0) break;
-                     }
-                 }
-             }
+             for(let i=0; i<HOTBAR.length; i++) if(HOTBAR[i] && HOTBAR[i].id === id) { if(HOTBAR[i].count > needed) { HOTBAR[i].count -= needed; needed = 0; } else { needed -= HOTBAR[i].count; HOTBAR[i] = null; } if(needed === 0) break; }
+             if(needed > 0) for(let i=0; i<BACKPACK.length; i++) if(BACKPACK[i] && BACKPACK[i].id === id) { if(BACKPACK[i].count > needed) { BACKPACK[i].count -= needed; needed = 0; } else { needed -= BACKPACK[i].count; BACKPACK[i] = null; } if(needed === 0) break; }
              window.renderHotbar(); window.renderInv(); window.updateHand();
         };
 
         window.runCustomScript = () => {
-            const raw = document.getElementById('script-input').value;
-            const lines = raw.split('\n');
+            const raw = document.getElementById('script-input').value; const lines = raw.split('\n');
             lines.forEach(line => {
                 line = line.trim();
                 if(line.startsWith('If.HaveItem')) {
                     try {
-                        const parts = line.split(' then ');
-                        if(parts.length < 2) return;
-                        const condition = parts[0].split('=')[1].trim();
-                        const [itemNameRaw, countStr] = condition.split('.x');
-                        const count = parseInt(countStr);
-                        const targetName = itemNameRaw.toLowerCase();
-                        const block = Object.values(BLOCKS).find(b => b.name.toLowerCase().replace(/\s/g, '') === targetName || b.name.toLowerCase() === targetName);
-                        if(block && count) {
-                            if(window.checkInventoryFor(block.id, count)) {
-                                const actionPart = parts[1];
-                                if(actionPart.startsWith('Send.Tost') || actionPart.startsWith('Send.Toast')) {
-                                    const params = actionPart.split('=')[1].replace('end', '').trim();
-                                    const msgMatch = params.match(/Msg:\s*'([^']*)'/);
-                                    const colorMatch = params.match(/Color:\s*'([^']*)'/);
-                                    if(msgMatch) {
-                                        let color = 'info';
-                                        if(colorMatch) {
-                                            const c = colorMatch[1].toLowerCase();
-                                            if(c === 'yellow') color = 'yellow'; else if(c === 'green') color = 'on'; else if(c === 'red') color = 'off';
-                                        }
-                                        window.pushNotify(msgMatch[1], color);
-                                    }
+                        const parts = line.split(' then '); if(parts.length < 2) return; const condition = parts[0].split('=')[1].trim();
+                        const [itemNameRaw, countStr] = condition.split('.x'); const count = parseInt(countStr); const targetName = itemNameRaw.toLowerCase();
+                        const block = Object.values(BLOCKS).find(b => getBlockName(b).toLowerCase().replace(/\s/g, '') === targetName || getBlockName(b).toLowerCase() === targetName);
+                        if(block && count) if(window.checkInventoryFor(block.id, count)) {
+                            const actionPart = parts[1]; if(actionPart.startsWith('Send.Tost') || actionPart.startsWith('Send.Toast')) {
+                                const params = actionPart.split('=')[1].replace('end', '').trim();
+                                const msgMatch = params.match(/Msg:\s*'([^']*)'/); const colorMatch = params.match(/Color:\s*'([^']*)'/);
+                                if(msgMatch) {
+                                    const msgKey = msgMatch[1];
+                                    const translatedMsg = translate(msgKey);
+                                    let color = 'info';
+                                    if(colorMatch) { const c = colorMatch[1].toLowerCase(); if(c === 'yellow') color = 'yellow'; else if(c === 'green') color = 'on'; else if(c === 'red') color = 'off'; }
+                                    window.pushNotify(translatedMsg, color);
                                 }
                             }
                         }
@@ -1536,379 +1245,149 @@ function checkCol(pos, axis) {
             });
         };
 
-        // --- DAY/NIGHT CYCLE LOGIC ---
         let dayTime = 0;
-        const skyColorDay = new THREE.Color(0x87CEEB);
-        const skyColorSunset = new THREE.Color(0xFD5E53);
-        const skyColorNight = new THREE.Color(0x000004);
+        const skyColorDay = new THREE.Color(0x87CEEB); const skyColorSunset = new THREE.Color(0xFD5E53); const skyColorNight = new THREE.Color(0x000004);
 
         function updateDayCycle(dt) {
-            if(state.nightVision) {
-                scene.background.setHex(0xAAAAAA);
-                amb.intensity = 1.2;
-                sun.intensity = 0.5;
-                if(!state.noFps) scene.fog.color.setHex(0xAAAAAA);
-                return;
-            }
-
-            dayTime += dt * 0.05; 
-            const sunAngle = dayTime;
-            const height = Math.sin(sunAngle);
-            sun.position.set(Math.cos(sunAngle)*100, Math.sin(sunAngle)*100, 20);
-            let targetColor;
-            if(height > 0.2) targetColor = skyColorDay;
-            else if(height > -0.2) targetColor = skyColorSunset;
-            else targetColor = skyColorNight;
-            
-            scene.background.lerp(targetColor, dt * 2);
-            if(!state.noFps) scene.fog.color.copy(scene.background);
-            
-            sun.intensity = Math.max(0, height);
-            amb.intensity = Math.max(0.1, height * 0.6);
-            if(stars) stars.visible = (height < 0.1 && !state.noFps);
+            if(state.nightVision) { scene.background.setHex(0xAAAAAA); amb.intensity = 1.2; sun.intensity = 0.5; if(!state.noFps) scene.fog.color.setHex(0xAAAAAA); return; }
+            dayTime += dt * 0.05; const sunAngle = dayTime; const height = Math.sin(sunAngle);
+            sun.position.set(Math.cos(sunAngle)*100, Math.sin(sunAngle)*100, 20); let targetColor;
+            if(height > 0.2) targetColor = skyColorDay; else if(height > -0.2) targetColor = skyColorSunset; else targetColor = skyColorNight;
+            scene.background.lerp(targetColor, dt * 2); if(!state.noFps) scene.fog.color.copy(scene.background);
+            sun.intensity = Math.max(0, height); amb.intensity = Math.max(0.1, height * 0.6); if(stars) stars.visible = (height < 0.1 && !state.noFps);
         }
         
-        // --- INPUT HANDLING ---
         document.addEventListener('keydown', (e) => {
             if(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
                 if(e.code === 'Enter') {
                     if(document.activeElement.id === 'chat-input') {
-                        const msg = document.getElementById('chat-input').value;
-                        if(msg) {
-                             if(!processCommand(msg)) {
-                                 if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'chat', msg:state.nickname + ": " + msg}));
-                                 else window.logConsole("You: " + msg, "info");
-                             }
-                        }
-                        document.getElementById('chat-input').value = "";
-                        window.toggleChat();
-                    } else if(document.activeElement.id === 'console-input') {
-                        const val = document.getElementById('console-input').value;
-                        if(val) processCommand(val);
-                        document.getElementById('console-input').value = "";
-                    }
+                        const msg = document.getElementById('chat-input').value; if(msg) { if(!processCommand(msg)) { if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'chat', msg:state.nickname + ": " + msg})); else window.logConsole("You: " + msg, "info"); } }
+                        document.getElementById('chat-input').value = ""; window.toggleChat();
+                    } else if(document.activeElement.id === 'console-input') { const val = document.getElementById('console-input').value; if(val) processCommand(val); document.getElementById('console-input').value = ""; }
                 }
-                if(e.code === 'Escape') document.activeElement.blur();
-                return;
+                if(e.code === 'Escape') document.activeElement.blur(); return;
             }
-            keys[e.key.toLowerCase()] = true;
-            if(e.code === 'Space') keys[' '] = true;
-            if(e.code === 'ShiftLeft') keys['shift'] = true;
-            
-            if(e.code === 'KeyE') {
-                if(state.invOpen) { document.getElementById('inventory-screen').style.display = 'none'; controls.lock(); state.invOpen = false; }
-                else { document.getElementById('inventory-screen').style.display = 'flex'; controls.unlock(); window.renderInv(); window.renderCreativeLists(); window.renderCraft(); state.invOpen = true; }
-            }
-            if(e.code === 'KeyT') { e.preventDefault(); window.toggleChat(); }
-            if(e.code === 'KeyF') window.toggleF5();
-            if(e.code === 'KeyQ') window.dropHeld();
-            if(e.code === 'KeyU') window.unstuck();
-            if(e.code === 'Tab') { e.preventDefault(); document.getElementById('tab-list').style.display='flex'; }
-            // Console Overlay key
-            if(e.code === 'Slash') { e.preventDefault(); window.toggleConsole(); }
-            // Settings Key (Backtick)
-            if(e.code === 'Backquote') { e.preventDefault(); window.toggleSettings(); }
-
-            if(e.code === 'Minus') { 
-                if(controls.isLocked) controls.unlock(); else controls.lock();
-            }
-            
-            if(parseInt(e.key) >= 1 && parseInt(e.key) <= 9) {
-                selectedSlot = parseInt(e.key) - 1;
-                window.renderHotbar(); window.updateHand();
-            }
+            keys[e.key.toLowerCase()] = true; if(e.code === 'Space') keys[' '] = true; if(e.code === 'ShiftLeft') keys['shift'] = true;
+            if(e.code === 'KeyE') { if(state.invOpen) { document.getElementById('inventory-screen').style.display = 'none'; controls.lock(); state.invOpen = false; } else { document.getElementById('inventory-screen').style.display = 'flex'; controls.unlock(); window.renderInv(); window.renderCreativeLists(); window.renderCraft(); state.invOpen = true; } }
+            if(e.code === 'KeyT') { e.preventDefault(); window.toggleChat(); } if(e.code === 'KeyF') window.toggleF5(); if(e.code === 'KeyQ') window.dropHeld(); if(e.code === 'KeyU') window.unstuck();
+            if(e.code === 'Tab') { e.preventDefault(); document.getElementById('tab-list').style.display='flex'; } if(e.code === 'Slash') { e.preventDefault(); window.toggleConsole(); }
+            if(e.code === 'Backquote') { e.preventDefault(); window.toggleSettings(); } if(e.code === 'Minus') { if(controls.isLocked) controls.unlock(); else controls.lock(); }
+            if(parseInt(e.key) >= 1 && parseInt(e.key) <= 9) { selectedSlot = parseInt(e.key) - 1; window.renderHotbar(); window.updateHand(); }
         });
 
         document.addEventListener('keyup', (e) => {
-            keys[e.key.toLowerCase()] = false;
-            if(e.code === 'Space') keys[' '] = false;
-            if(e.code === 'ShiftLeft') keys['shift'] = false;
-            if(e.code === 'Tab') document.getElementById('tab-list').style.display='none';
-            
-            if(e.code === 'Space') {
-                if(Date.now() - lastSpace < 300 && state.canFly) {
-                    state.flying = !state.flying;
-                    window.pushNotify(state.flying ? "Fly Mode Enabled" : "Fly Mode Disabled", "info");
-                }
-                lastSpace = Date.now();
-            }
+            keys[e.key.toLowerCase()] = false; if(e.code === 'Space') keys[' '] = false; if(e.code === 'ShiftLeft') keys['shift'] = false; if(e.code === 'Tab') document.getElementById('tab-list').style.display='none';
+            if(e.code === 'Space') { if(Date.now() - lastSpace < 300 && state.canFly) { state.flying = !state.flying; window.pushNotify(state.flying ? translate('notify_fly_enabled') : translate('notify_fly_disabled'), "info"); } lastSpace = Date.now(); }
         });
 
         document.addEventListener('mousedown', (e) => {
-            if(!controls.isLocked) return;
-            
-            // Adventure Mode Check
-            if(currentMode === MODES.ADVENTURE) {
-                window.pushNotify("Cannot interact in Adventure Mode!", "off");
-                return;
-            }
-
+            if(!controls.isLocked) return; if(currentMode === MODES.ADVENTURE) { window.pushNotify(translate('notify_adventure_mode_interact'), "off"); return; }
             if(e.button === 0) state.breaking = true;
-            
-            // --- WORLD EDIT LOGIC (FIXED) ---
             if(state.we.active) {
-                 if(e.button === 0) {
-                     // Left Click: Pos 1
-                     state.we.pos1 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z};
-                     document.getElementById('we-indicator').innerHTML = `WorldEdit Active<br>Pos1: ${state.we.pos1.x},${state.we.pos1.y},${state.we.pos1.z}<br>Pos2: ${state.we.pos2 ? `${state.we.pos2.x},${state.we.pos2.y},${state.we.pos2.z}` : "None"}`;
-                     window.pushNotify("Pos1 Set", "info");
-                     state.breaking = false; // Prevent breaking block
-                     return;
-                 } else if (e.button === 2) {
-                     // Right Click: Pos 2
-                     state.we.pos2 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z};
-                     document.getElementById('we-indicator').innerHTML = `WorldEdit Active<br>Pos1: ${state.we.pos1 ? `${state.we.pos1.x},${state.we.pos1.y},${state.we.pos1.z}` : "None"}<br>Pos2: ${state.we.pos2.x},${state.we.pos2.y},${state.we.pos2.z}`;
-                     window.pushNotify("Pos2 Set", "info");
-                     return;
-                 }
+                 if(e.button === 0) { state.we.pos1 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z}; updateWeIndicator(); window.pushNotify(translate('notify_pos1_set'), "info"); state.breaking = false; return; }
+                 else if (e.button === 2) { state.we.pos2 = {x:selBox.position.x, y:selBox.position.y, z:selBox.position.z}; updateWeIndicator(); window.pushNotify(translate('notify_pos2_set'), "info"); return; }
             }
-
             if(e.button === 0) {
-                ray.setFromCamera(new THREE.Vector2(0,0), camera);
-                const mHit = ray.intersectObjects(mobs.map(m=>m.mesh));
-                if(mHit.length > 0 && mHit[0].distance < 4) {
-                    const m = mobs.find(x => x.mesh === mHit[0].object.parent);
-                    if(m) m.hit();
-                    return;
-                }
+                ray.setFromCamera(new THREE.Vector2(0,0), camera); const mHit = ray.intersectObjects(mobs.map(m=>m.mesh));
+                if(mHit.length > 0 && mHit[0].distance < 4) { const m = mobs.find(x => x.mesh === mHit[0].object.parent); if(m) m.hit(); return; }
             }
-
             if(e.button === 2) {
-                // Placing
                 if(selBox.visible) {
-                    const item = HOTBAR[selectedSlot];
-                    if(!item) return;
-                    const bDef = B_LIST.find(b => b.id === item.id);
+                    const item = HOTBAR[selectedSlot]; if(!item) return; const bDef = B_LIST.find(b => b.id === item.id);
                     if(bDef && bDef.type !== 'item') {
-                        // Place logic
-                        ray.setFromCamera(new THREE.Vector2(0,0), camera);
-                        const hits = ray.intersectObjects(Object.values(instancedMeshes));
+                        ray.setFromCamera(new THREE.Vector2(0,0), camera); const hits = ray.intersectObjects(Object.values(instancedMeshes));
                         if(hits.length > 0) {
-                            const h = hits[0];
-                            const nx = Math.round(h.face.normal.x);
-                            const ny = Math.round(h.face.normal.y);
-                            const nz = Math.round(h.face.normal.z);
-                            const bx = selBox.position.x + nx;
-                            const by = selBox.position.y + ny;
-                            const bz = selBox.position.z + nz;
-                            
-                            // Check player collision
+                            const h = hits[0]; const nx = Math.round(h.face.normal.x); const ny = Math.round(h.face.normal.y); const nz = Math.round(h.face.normal.z);
+                            const bx = selBox.position.x + nx; const by = selBox.position.y + ny; const bz = selBox.position.z + nz;
                             const pPos = camera.position.clone(); pPos.y -= PLAYER.eyeHeight;
                             if(Math.floor(pPos.x) === bx && Math.floor(pPos.z) === bz && (Math.floor(pPos.y) === by || Math.floor(pPos.y+1) === by)) return;
-                            
-                            setBlock(bx, by, bz, item.id);
-                            if(currentMode === MODES.SURVIVAL) {
-                                item.count--;
-                                if(item.count <= 0) HOTBAR[selectedSlot] = null;
-                                window.renderHotbar(); window.updateHand();
-                            }
+                            setBlock(bx, by, bz, item.id); if(currentMode === MODES.SURVIVAL) { item.count--; if(item.count <= 0) HOTBAR[selectedSlot] = null; window.renderHotbar(); window.updateHand(); }
                             if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:item.id}));
                         }
-                    } else if (bDef && bDef.food) {
-                         // Eat
-                         state.hunger = Math.min(20, state.hunger + bDef.food);
-                         item.count--;
-                         if(item.count <= 0) HOTBAR[selectedSlot] = null;
-                         window.renderHotbar(); window.updateHand(); window.updateHUD();
-                    }
+                    } else if (bDef && bDef.food) { state.hunger = Math.min(20, state.hunger + bDef.food); item.count--; if(item.count <= 0) HOTBAR[selectedSlot] = null; window.renderHotbar(); window.updateHand(); window.updateHUD(); }
                 }
             }
         });
 
         document.addEventListener('mouseup', () => { state.breaking = false; miningBlock = null; crackMesh.visible = false; });
-        
-        window.addEventListener('resize', () => {
-             camera.aspect = window.innerWidth / window.innerHeight;
-             camera.updateProjectionMatrix();
-             renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-        let prevTime = performance.now();
-        let bobTimer = 0;
-        let netTimer = 0;
+        let prevTime = performance.now(); let bobTimer = 0; let netTimer = 0;
 
         function animate() {
-            requestAnimationFrame(animate);
-            const time = performance.now();
-            let dt = Math.min((time - prevTime) / 1000, 0.1);
-            prevTime = time;
-
+            requestAnimationFrame(animate); const time = performance.now(); let dt = Math.min((time - prevTime) / 1000, 0.1); prevTime = time;
             if(state.debug) document.getElementById('debug-screen').innerText = `FPS:${Math.round(1/dt)}\nXYZ:${Math.round(camera.position.x)},${Math.round(camera.position.y)},${Math.round(camera.position.z)}`;
-            
-            updateDayCycle(dt);
-
-            if(!state.dead) {
-                // Raycasting Logic - ALWAYS run if controls locked or WE active
+            updateDayCycle(dt); if(!state.dead) {
                 if (controls.isLocked || state.we.active) {
-                    ray.setFromCamera(new THREE.Vector2(0,0), camera);
-                    const hits = ray.intersectObjects(Object.values(instancedMeshes));
+                    ray.setFromCamera(new THREE.Vector2(0,0), camera); const hits = ray.intersectObjects(Object.values(instancedMeshes));
                     if(hits.length > 0 && hits[0].distance < PLAYER.reach) {
-                        const h = hits[0];
-                        const bx = Math.round(h.point.x - h.face.normal.x*0.1);
-                        const by = Math.round(h.point.y - h.face.normal.y*0.1);
-                        const bz = Math.round(h.point.z - h.face.normal.z*0.1);
-                        selBox.position.set(bx, by, bz); 
-                        
-                        // We always show selBox if WE active or controls locked
-                        selBox.visible = true;
-
-                        // Survival Breaking Logic (Only if NOT WE)
+                        const h = hits[0]; const bx = Math.round(h.point.x - h.face.normal.x*0.1); const by = Math.round(h.point.y - h.face.normal.y*0.1); const bz = Math.round(h.point.z - h.face.normal.z*0.1);
+                        selBox.position.set(bx, by, bz); selBox.visible = true;
                         if(state.breaking && (currentMode === MODES.SURVIVAL || currentMode === MODES.CREATIVE) && !state.we.active) { 
                             if(currentMode === MODES.CREATIVE) {
-                                if(time - lastBreakTime > 150) {
-                                     const id = removeBlock(bx, by, bz);
-                                     if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0}));
-                                     lastBreakTime = time;
-                                }
-                            } else { // Survival
+                                if(time - lastBreakTime > 150) { removeBlock(bx, by, bz); if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0})); lastBreakTime = time; }
+                            } else {
                                 const k = `${bx},${by},${bz}`; const v = voxels.get(k);
                                 if(miningBlock && miningBlock.key === k) {
-                                    const bDef = B_LIST.find(b => b.id === v.id);
-                                    miningBlock.p += dt * 5; 
-                                    crackMesh.position.copy(selBox.position); crackMesh.visible=true; crackMesh.material.opacity = Math.min(0.8, miningBlock.p / bDef.hard);
-                                    arm.rotation.x = (HOTBAR[selectedSlot] ? -Math.PI/12 : -Math.PI/6) + Math.sin(time*0.02)*0.5;
-                                    if(miningBlock.p >= bDef.hard) {
-                                        const id = removeBlock(bx, by, bz);
-                                        if(state.multiplayer && socket && socket.readyState === 1) {
-                                            socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0}));
-                                        }
-                                        dropItem(bx+0.5, by+0.5, bz+0.5, id, 1);
-                                        miningBlock = null; crackMesh.visible=false;
-                                    }
-                                } else { miningBlock = {key:k, p:0}; }
+                                    const bDef = B_LIST.find(b => b.id === v.id); miningBlock.p += dt * 5; crackMesh.position.copy(selBox.position); crackMesh.visible=true; crackMesh.material.opacity = Math.min(0.8, miningBlock.p / bDef.hard); arm.rotation.x = (HOTBAR[selectedSlot] ? -Math.PI/12 : -Math.PI/6) + Math.sin(time*0.02)*0.5;
+                                    if(miningBlock.p >= bDef.hard) { const id = removeBlock(bx, by, bz); if(state.multiplayer && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'block_update', x:bx, y:by, z:bz, id:0})); dropItem(bx+0.5, by+0.5, bz+0.5, id, 1); miningBlock = null; crackMesh.visible=false; }
+                                } else miningBlock = {key:k, p:0};
                             }
                         } else { miningBlock = null; crackMesh.visible=false; }
                     } else { selBox.visible = false; miningBlock = null; crackMesh.visible=false; }
-                } else {
-                     selBox.visible = false; miningBlock = null; crackMesh.visible = false;
-                }
+                } else { selBox.visible = false; miningBlock = null; crackMesh.visible = false; }
 
-                // Check for typing in UI (Chat, Console, Scripts)
                 const isTyping = document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA';
-
-                // MOVEMENT PHYSICS LOOP
                 const steps = 5; const subDt = dt / steps;
                 for(let s=0; s<steps; s++) {
-                    state.inWater = checkLiquid(camera.position);
-                    document.getElementById('water-overlay').style.display = state.inWater ? 'block' : 'none';
-
+                    state.inWater = checkLiquid(camera.position); document.getElementById('water-overlay').style.display = state.inWater ? 'block' : 'none';
                     if(state.flying || state.noclip || currentMode === MODES.SPECTATOR) {
-                        // Apply movement only if NOT typing
-                        let up = 0;
-                        if (!isTyping) {
-                             if (keys[' ']) up = 20;
-                             if (keys['shift']) up = -20;
-                        }
-
-                        vel.y = up;
-                        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
-                        const right = new THREE.Vector3().crossVectors(camera.up, fwd);
-                        const move = new THREE.Vector3();
-                        
-                        if (!isTyping) {
-                            if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd);
-                            if(keys['d']) move.add(right); if(keys['a']) move.sub(right);
-                        }
-
-                        if(move.length()>0) move.normalize().multiplyScalar(30);
-                        vel.x = move.x; vel.z = move.z;
-                        if(state.noclip) { // Full 3D flight for spectator
-                            vel.y = move.y;
-                        }
-                        
-                        camera.position.addScaledVector(vel, subDt);
-
+                        let up = 0; if (!isTyping) { if (keys[' ']) up = 20; if (keys['shift']) up = -20; }
+                        vel.y = up; const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+                        const right = new THREE.Vector3().crossVectors(camera.up, fwd); const move = new THREE.Vector3();
+                        if (!isTyping) { if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd); if(keys['d']) move.add(right); if(keys['a']) move.sub(right); }
+                        if(move.length()>0) move.normalize().multiplyScalar(30); vel.x = move.x; vel.z = move.z;
+                        if(state.noclip) vel.y = move.y; camera.position.addScaledVector(vel, subDt);
                     } else {
-                        if(state.inWater) { vel.y -= (PLAYER.grav * 0.3) * subDt; vel.y *= 0.9; if(keys[' '] && !isTyping) vel.y = 5; } 
-                        else { vel.y -= PLAYER.grav * subDt; }
-
-                        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
-                        const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-                        const move = new THREE.Vector3();
-                        
-                        if (!isTyping) {
-                            if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd);
-                            if(keys['d']) move.add(right); if(keys['a']) move.sub(right);
-                        }
-                        
-                        let spd = (!isTyping && keys['shift']) ? PLAYER.crouchSpeed : PLAYER.speed;
-                        if(state.inWater) spd *= 0.6;
-
-                        if(move.length()>0) {
-                            move.normalize().multiplyScalar(spd);
-                            bobTimer += subDt * 10;
-                            arm.position.y = (HOTBAR[selectedSlot] ? -0.4 : -0.6) + Math.sin(bobTimer)*0.02;
-                            arm.position.x = 0.4 + Math.cos(bobTimer)*0.01;
-                        } else { arm.position.y = HOTBAR[selectedSlot] ? -0.4 : -0.6; arm.position.x = 0.4; }
-                        
-                        const damp = state.inWater ? 5.0 : 10.0;
-                        vel.x += (move.x - vel.x) * damp * subDt;
-                        vel.z += (move.z - vel.z) * damp * subDt;
-
-                        const pos = camera.position.clone(); pos.y -= PLAYER.eyeHeight;
-                        pos.x += vel.x * subDt;
+                        if(state.inWater) { vel.y -= (PLAYER.grav * 0.3) * subDt; vel.y *= 0.9; if(keys[' '] && !isTyping) vel.y = 5; } else vel.y -= PLAYER.grav * subDt;
+                        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize(); const right = new THREE.Vector3(-fwd.z, 0, fwd.x); const move = new THREE.Vector3();
+                        if (!isTyping) { if(keys['w']) move.add(fwd); if(keys['s']) move.sub(fwd); if(keys['d']) move.add(right); if(keys['a']) move.sub(right); }
+                        let spd = (!isTyping && keys['shift']) ? PLAYER.crouchSpeed : PLAYER.speed; if(state.inWater) spd *= 0.6;
+                        if(move.length()>0) { move.normalize().multiplyScalar(spd); bobTimer += subDt * 10; arm.position.y = (HOTBAR[selectedSlot] ? -0.4 : -0.6) + Math.sin(bobTimer)*0.02; arm.position.x = 0.4 + Math.cos(bobTimer)*0.01; }
+                        else { arm.position.y = HOTBAR[selectedSlot] ? -0.4 : -0.6; arm.position.x = 0.4; }
+                        const damp = state.inWater ? 5.0 : 10.0; vel.x += (move.x - vel.x) * damp * subDt; vel.z += (move.z - vel.z) * damp * subDt;
+                        const pos = camera.position.clone(); pos.y -= PLAYER.eyeHeight; pos.x += vel.x * subDt;
                         if(checkCol(pos, 'X')) { pos.x -= vel.x * subDt; vel.x = 0; }
-                        pos.z += vel.z * subDt;
-                        if(checkCol(pos, 'Z')) { pos.z -= vel.z * subDt; vel.z = 0; }
-                        pos.y += vel.y * subDt;
-                        if(checkCol(pos, 'Y')) {
-                            pos.y -= vel.y * subDt;
-                            if(vel.y < 0 && !isTyping && keys[' '] && !state.inWater) vel.y = PLAYER.jumpForce;
-                            else vel.y = 0;
-                        }
+                        pos.z += vel.z * subDt; if(checkCol(pos, 'Z')) { pos.z -= vel.z * subDt; vel.z = 0; }
+                        pos.y += vel.y * subDt; if(checkCol(pos, 'Y')) { pos.y -= vel.y * subDt; if(vel.y < 0 && !isTyping && keys[' '] && !state.inWater) vel.y = PLAYER.jumpForce; else vel.y = 0; }
                         camera.position.copy(pos).add(new THREE.Vector3(0, PLAYER.eyeHeight, 0));
                     }
                 }
-                // Networking: Send Movement
-                if(state.multiplayer && socket && socket.readyState === 1) {
-                    netTimer += dt;
-                    if(netTimer > 0.05) {
-                        socket.send(JSON.stringify({
-                            type: "move",
-                            pos: { x: camera.position.x, y: camera.position.y - PLAYER.eyeHeight, z: camera.position.z },
-                            rot: camera.rotation.y
-                        }));
-                        netTimer = 0;
-                    }
-                }
+                if(state.multiplayer && socket && socket.readyState === 1) { netTimer += dt; if(netTimer > 0.05) { socket.send(JSON.stringify({ type: "move", pos: { x: camera.position.x, y: camera.position.y - PLAYER.eyeHeight, z: camera.position.z }, rot: camera.rotation.y })); netTimer = 0; } }
             }
-
             mobs.forEach(m => m.update(dt));
             for(let i=droppedItems.length-1; i>=0; i--) {
-                const it = droppedItems[i];
-                it.vel.y -= 20 * dt;
-                it.mesh.position.addScaledVector(it.vel, dt);
-                const iy = Math.floor(it.mesh.position.y);
-                if(voxels.has(`${Math.round(it.mesh.position.x)},${iy},${Math.round(it.mesh.position.z)}`)) {
-                    it.mesh.position.y = iy + 0.6; it.vel.y = 0; it.vel.x*=0.9; it.vel.z*=0.9;
-                }
-                it.mesh.rotation.y += dt;
-                if(it.mesh.position.distanceTo(camera.position) < 1.5) {
-                    window.addItemToInv(it.id, it.count); scene.remove(it.mesh); droppedItems.splice(i, 1);
-                }
+                const it = droppedItems[i]; it.vel.y -= 20 * dt; it.mesh.position.addScaledVector(it.vel, dt); const iy = Math.floor(it.mesh.position.y);
+                if(voxels.has(`${Math.round(it.mesh.position.x)},${iy},${Math.round(it.mesh.position.z)}`)) { it.mesh.position.y = iy + 0.6; it.vel.y = 0; it.vel.x*=0.9; it.vel.z*=0.9; }
+                it.mesh.rotation.y += dt; if(it.mesh.position.distanceTo(camera.position) < 1.5) { window.addItemToInv(it.id, it.count); scene.remove(it.mesh); droppedItems.splice(i, 1); }
             }
             renderer.render(scene, camera);
         }
-        animate();
-
-        // Initial items
-        window.addItemToInv(200, 1);
-        window.addItemToInv(5, 16);
-        window.addItemToInv(10, 10);
+        
+        // --- INITIALIZATION ---
+        window.addItemToInv(200, 1); window.addItemToInv(5, 16); window.addItemToInv(10, 10);
         window.renderHotbar(); window.updateHand(); window.updateHUD();
 
-        // Cursor Hint Logic
         controls.addEventListener('lock', () => {
-            const hint = document.getElementById('cursor-lock-hint');
-            hint.innerText = 'Press [-] to unlock mouse';
-            hint.style.display = 'block';
-            setTimeout(() => { hint.style.display = 'none'; }, 2000);
+            const hint = document.getElementById('cursor-lock-hint'); hint.innerText = translate('cursor_lock_hint_locked'); hint.style.display = 'block'; setTimeout(() => { hint.style.display = 'none'; }, 2000);
         });
         controls.addEventListener('unlock', () => {
-            const hint = document.getElementById('cursor-lock-hint');
-            hint.innerText = 'Press [-] or CLICK to lock mouse';
-            hint.style.display = 'block';
+            const hint = document.getElementById('cursor-lock-hint'); hint.innerText = translate('cursor_lock_hint_unlocked'); hint.style.display = 'block';
         });
+
+        // Apply initial language
+        window.setLanguage(currentLang);
+        animate();
 
     </script>
 </body>
